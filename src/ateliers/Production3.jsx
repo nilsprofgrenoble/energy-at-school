@@ -11,6 +11,7 @@ import { Emo, Pic } from '../Pictos';
 // 10 Ω par phase → U = 0,85 V, I = 50 mA, N = 17 tr/min.
 // ====================================================
 
+import { DefsEnergie, FondLabo, Ombre } from "../Decor";
 const P3_RHO = 1000;
 const P3_L = 0.075;              // m, largeur du canal
 const P3_RP = 0.17;              // m, rayon au milieu de la pale immergée
@@ -278,17 +279,23 @@ export function SimulationProduction3() {
   );
   const afficheur = (x, y, texte, c, w = 112) => (
     <g>
-      <rect x={x} y={y} width={w} height="26" rx="4" fill="#0f172a"/>
+      <rect x={x} y={y} width={w} height="26" rx="5" fill="url(#ee-ecran)" stroke="#475569" strokeWidth="2"/>
       <text x={x + w / 2} y={y + 19} fontSize="16" fill={c} textAnchor="middle" fontFamily="monospace" fontWeight="700">{texte}</text>
     </g>
   );
   const schema = (
     <svg viewBox="0 0 640 330" role="img" aria-label="Canal, roue à aubes, alternateur et balance"
-      className="es-schema" style={{ background: 'white', borderRadius: 8, border: `1px solid ${BORDER}` }}>
-      {/* Canal */}
-      <path d={surfaceEau + ` L 520 230 L 20 230 Z`} fill="#bfdbfe"/>
-      <path d={surfaceEau} fill="none" stroke="#1d4ed8" strokeWidth="2"/>
-      <line x1="20" y1="230" x2="520" y2="230" stroke={TXT} strokeWidth="4"/>
+      className="es-schema" style={{ borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      <DefsEnergie/>
+      <FondLabo W={640} H={330} ySol={300}/>
+      <Ombre cx={320} cy={300} rx={300} ry={7}/>
+      {/* Canal : parois en verre, fond en métal */}
+      <rect x="14" y={yEau - 14} width="512" height={230 - yEau + 38} rx="4" fill="url(#ee-verre)" stroke="#64748b" strokeWidth="2.5"/>
+      <path d={surfaceEau + ` L 520 230 L 20 230 Z`} fill="url(#ee-eau)"/>
+      <path d={surfaceEau} fill="none" stroke="#fff" strokeWidth="3" opacity="0.8"/>
+      <path d={surfaceEau} fill="none" stroke="#1d4ed8" strokeWidth="1.5"/>
+      <rect x="14" y="230" width="512" height="12" rx="3" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/>
+      <rect x="22" y={yEau - 8} width="6" height={230 - yEau + 26} rx="3" fill="#fff" opacity="0.55"/>
       {[0, 1, 2, 3].map(k => (
         <g key={k}>
           <line x1={40 + k * 120} y1={(yEau + 230) / 2} x2={80 + k * 120} y2={(yEau + 230) / 2} stroke="#1d4ed8" strokeWidth="3"/>
@@ -297,13 +304,13 @@ export function SimulationProduction3() {
           </polygon>
         </g>
       ))}
-      <text x="70" y="262" fontSize="15" fontWeight="700" fill={TXT}>canal</text>
-      <text x="130" y="262" fontSize="13" fill={TXT2}>v<tspan dy="3" fontSize="10">a</tspan><tspan dy="-3"> : vitesse de l'eau</tspan></text>
+      <text x="70" y="266" fontSize="16" fontWeight="700" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">canal</text>
+      <text x="130" y="266" fontSize="14" fill={TXT2} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">v<tspan dy="3" fontSize="10">a</tspan><tspan dy="-3"> : vitesse de l'eau</tspan></text>
       {/* Hauteur d'eau et largeur */}
       {montre.HL && <g>
         <line x1="40" y1={yEau} x2="40" y2="230" stroke={TXT} strokeWidth="1.5"/>
-        <text x="46" y={(yEau + 230) / 2 - 12} fontSize="14" fontWeight="700" fill={TXT}>H = {fmt(H * 100, 1)} cm</text>
-        <text x="380" y="262" fontSize="14" fontWeight="700" fill={TXT}>largeur L = 7,5 cm</text>
+        <text x="46" y={(yEau + 230) / 2 - 12} fontSize="15" fontWeight="700" fill={TXT} stroke="#e8f3ff" strokeWidth="3" paintOrder="stroke">H = {fmt(H * 100, 1)} cm</text>
+        <text x="380" y="266" fontSize="15" fontWeight="700" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">largeur L = 7,5 cm</text>
       </g>}
       {cadre('H', 28, yEau - 22, 120, 230 - yEau + 26)}
       {cadre('L', 372, 246, 140, 24)}
@@ -311,18 +318,18 @@ export function SimulationProduction3() {
       {/* Roue à aubes */}
       <g transform={`translate(${cx} ${cy})`}>
         <g>
-          <circle r={rRoue - 30} fill="none" stroke="#64748b" strokeWidth="3"/>
+          <circle r={rRoue - 30} fill="none" stroke="#475569" strokeWidth="4"/>
           {Array.from({ length: 8 }, (_, k) => (
             <g key={k} transform={`rotate(${k * 45})`}>
               <line x1="0" y1="0" x2="0" y2={rRoue - 30} stroke="#64748b" strokeWidth="2"/>
-              <rect x="-4" y={rRoue - 34} width="8" height="40" fill="#94a3b8" stroke={TXT} strokeWidth="1.5"/>
+              <rect x="-5" y={rRoue - 34} width="10" height="40" rx="2" fill="url(#ee-metal-h)" stroke="#334155" strokeWidth="1.6"/>
             </g>
           ))}
           {tourVisuel > 0 && <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur={`${tourVisuel}s`} repeatCount="indefinite"/>}
         </g>
-        <circle r="8" fill={TXT}/>
+        <circle r="10" fill="url(#ee-bille)" stroke="#334155" strokeWidth="2"/>
       </g>
-      <text x={cx - 118} y="40" fontSize="15" fontWeight="700" fill={TXT}>roue à aubes</text>
+      <text x={cx - 118} y="40" fontSize="16" fontWeight="700" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">roue à aubes</text>
       {/* Rayon jusqu'au milieu de la pale immergée */}
       {montre.r && <g>
         <line x1={cx} y1={cy} x2={cx} y2={cy + rRoue - 14} stroke={COUL.meca} strokeWidth="2.5" strokeDasharray="5 3"/>
@@ -332,15 +339,17 @@ export function SimulationProduction3() {
       {cadre('r', cx - 6, cy + 24, 100, 32)}
       {cadre('roue', cx - rRoue - 8, cy - rRoue - 8, 2 * rRoue + 16, 2 * rRoue + 16)}
       {/* Arbre et alternateur */}
-      <line x1={cx} y1={cy} x2="420" y2={cy} stroke={TXT} strokeWidth="5"/>
-      <rect x="420" y={cy - 32} width="84" height="64" rx="10" fill="#e0e7ff" stroke={TXT} strokeWidth="2"/>
-      <text x="462" y={cy - 4} fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">alternateur</text>
-      <text x="462" y={cy + 14} fontSize="12.5" fill={TXT2} textAnchor="middle">triphasé</text>
+      <line x1={cx} y1={cy} x2="420" y2={cy} stroke="#334155" strokeWidth="7"/><line x1={cx} y1={cy - 2} x2="420" y2={cy - 2} stroke="#cbd5e1" strokeWidth="2"/>
+      <rect x="420" y={cy - 32} width="84" height="64" rx="10" fill="url(#ee-bleu)" stroke="#312e81" strokeWidth="2.2"/>
+      {[0, 1, 2, 3, 4].map(k => <line key={k} x1={428 + k * 16} y1={cy - 28} x2={428 + k * 16} y2={cy + 28} stroke="#fff" strokeWidth="1.5" opacity="0.45"/>)}
+      <rect x="428" y={cy - 20} width="68" height="40" rx="6" fill="#fff" opacity="0.88"/>
+      <text x="462" y={cy - 3} fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">alternateur</text>
+      <text x="462" y={cy + 13} fontSize="12.5" fill={TXT2} textAnchor="middle">triphasé</text>
       {/* Charge et mesures */}
       {revele.charge && (
         <g>
           {[0, 1, 2].map(k => <line key={k} x1="504" y1={cy - 16 + k * 16} x2="540" y2={cy - 16 + k * 16} stroke={COUL.elec} strokeWidth="2"/>)}
-          <rect x="540" y={cy - 30} width="90" height="60" rx="6" fill="white" stroke={TXT} strokeWidth="2"/>
+          <rect x="540" y={cy - 30} width="90" height="60" rx="8" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/><rect x="546" y={cy - 24} width="78" height="48" rx="4" fill="#fff" stroke="#94a3b8"/>
           <text x="585" y={cy - 8} fontSize="13" fill={TXT2} textAnchor="middle">charge</text>
           <text x="585" y={cy + 13} fontSize={R === 0 || R === Infinity ? 12 : 15} fontWeight="700" fill={TXT} textAnchor="middle">{nomCharge(R)}</text>
           {afficheur(520, 18, `U = ${fmt(e.U, 2)} V`, '#93c5fd', 116)}
@@ -356,15 +365,15 @@ export function SimulationProduction3() {
               <animate attributeName="cy" from="232" to="282" dur={`${0.5 + k * 0.15}s`} repeatCount="indefinite"/>
             </circle>
           ))}
-          <polygon points="565,320 585,290 605,320" fill="#cbd5e1" stroke={TXT} strokeWidth="1.5"/>
+          <polygon points="565,322 585,290 605,322" fill="url(#ee-metal)" stroke="#334155" strokeWidth="2"/>
           <g transform={`rotate(${pesee.fini ? -7 : 7} 585 290)`}>
             <line x1="530" y1="290" x2="636" y2="290" stroke={TXT} strokeWidth="3"/>
-            <path d="M 512 258 L 516 290 L 554 290 L 558 258" fill="white" stroke={TXT} strokeWidth="2"/>
-            <rect x="514" y={290 - 30 * Math.min(1, mSeau / 15)} width="42" height={30 * Math.min(1, mSeau / 15)} fill="#60a5fa" opacity="0.7"/>
-            <rect x="606" y="268" width="28" height="22" rx="3" fill="#475569"/>
+            <path d="M 512 258 L 516 290 L 554 290 L 558 258" fill="url(#ee-verre)" stroke="#475569" strokeWidth="2"/>
+            <rect x="514" y={290 - 30 * Math.min(1, mSeau / 15)} width="42" height={30 * Math.min(1, mSeau / 15)} fill="url(#ee-eau-fonce)" opacity="0.85"/>
+            <rect x="606" y="268" width="28" height="22" rx="3" fill="#334155" stroke="#0f172a" strokeWidth="1.5"/>
             <text x="620" y="283" fontSize="11" fill="white" textAnchor="middle" fontWeight="700">15 kg</text>
           </g>
-          <text x="560" y="250" fontSize="14" fontWeight="700" fill={TXT} textAnchor="end">
+          <text x="560" y="250" fontSize="15" fontWeight="700" fill={TXT} textAnchor="end" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">
             {pesee.fini ? `${fmt(pesee.fini, 1)} s` : pesee.actif ? `${fmt(pesee.t, 1)} s` : ''}
           </text>
           {cadre('balance', 504, 238, 134, 88)}

@@ -13,6 +13,7 @@ import { Emo, Pic, PicSvg, ec } from '../Pictos';
 // Hypothèses : tension de fin de charge (Umax) typique de chaque chimie ; cycles complets (100 % de profondeur de décharge).
 // ====================================================
 
+import { DefsEnergie, FondLabo, Ombre } from "../Decor";
 const ST_F = 96485;
 // Tension en circuit ouvert d'une cellule graphite / oxyde (NMC) selon l'état de charge
 const OCV = [[0, 2.5], [0.02, 3.0], [0.06, 3.35], [0.15, 3.53], [0.3, 3.63], [0.5, 3.72], [0.7, 3.84], [0.85, 3.97], [0.95, 4.1], [1, 4.2]];
@@ -423,19 +424,31 @@ export function SimulationStockage() {
   const ionsLibres = [[262, 118], [298, 214], [350, 136], [372, 262], [248, 282], [392, 178], [324, 280], [150, 290], [490, 290]];
   const anions = [[278, 160], [340, 104], [356, 214], [262, 236], [150, 100], [86, 160], [150, 238], [490, 100], [554, 160], [490, 238], [300, 132], [384, 238], [86, 290], [554, 290]];
   const schemaBatterie = (
-    <svg viewBox="0 0 640 330" role="img" aria-label="Cellule lithium-ion en charge ou en décharge" className="es-schema" style={{ background: 'white', borderRadius: 8, border: `1px solid #cbd5e1` }}>
+    <svg viewBox="0 0 640 330" role="img" aria-label="Cellule lithium-ion en charge ou en décharge" className="es-schema" style={{ borderRadius: 8, border: `1px solid #cbd5e1` }}>
+      <DefsEnergie/>
+      <defs>
+        <linearGradient id="st-cu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#e9a46a"/><stop offset="0.5" stopColor="#c2410c"/><stop offset="1" stopColor="#9a3412"/></linearGradient>
+        <linearGradient id="st-al" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f1f5f9"/><stop offset="0.5" stopColor="#a8b3c2"/><stop offset="1" stopColor="#7b8aa0"/></linearGradient>
+        <linearGradient id="st-elec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#eaf6ff"/><stop offset="1" stopColor="#bfe0f7"/></linearGradient>
+        <radialGradient id="st-lueur"><stop offset="0" stopColor="#fde047" stopOpacity="0.85"/><stop offset="1" stopColor="#fde047" stopOpacity="0"/></radialGradient>
+      </defs>
+      <FondLabo W={640} H={330} ySol={326}/>
+      <rect x="0" y="0" width="640" height="330" fill="url(#ee-mur)"/>
       {/* circuit extérieur */}
-      <path d={cheminFil} fill="none" stroke={TXT} strokeWidth="2"/>
+      <path d={cheminFil} fill="none" stroke="#334155" strokeWidth="3.5" strokeLinejoin="round"/>
+      <path d={cheminFil} fill="none" stroke="#94a3b8" strokeWidth="1.2" strokeLinejoin="round"/>
       {sens === 'decharge' ? (
         <g>
+          <circle cx="320" cy="36" r="34" fill="url(#st-lueur)" opacity={0.9 * eclat}/>
+          <rect x="311" y="48" width="18" height="12" rx="3" fill="url(#ee-metal-h)" stroke="#475569" strokeWidth="1.5"/>
           <circle cx="320" cy="36" r="16" fill="#fde047" opacity={0.25 + 0.75 * eclat} stroke="#a16207" strokeWidth="2"/>
-          <rect x="312" y="50" width="16" height="9" fill={TXT}/>
-          <text x="346" y="30" fontSize="14" fontWeight="700" fill={TXT}>lampe</text>
+          <text x="346" y="30" fontSize="15" fontWeight="700" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">lampe</text>
         </g>
       ) : (
         <g>
-          <rect x="290" y="24" width="60" height="34" rx="6" fill="#dcfce7" stroke={TXT} strokeWidth="2"/>
-          <text x="320" y="46" fontSize="13" fontWeight="700" fill={TXT} textAnchor="middle">chargeur</text>
+          <rect x="286" y="22" width="68" height="38" rx="8" fill="url(#ee-vert)" stroke="#14532d" strokeWidth="2"/>
+          <rect x="292" y="27" width="56" height="12" rx="4" fill="#fff" opacity="0.4"/>
+          <text x="320" y="51" fontSize="14" fontWeight="700" fill="#052e16" textAnchor="middle">chargeur</text>
         </g>
       )}
       {enCours && Array.from({ length: nElec }, (_, k) => (
@@ -445,16 +458,18 @@ export function SimulationStockage() {
         </circle>
       ))}
       {/* électrolyte : il remplit tout l'espace entre les billes, jusqu'aux collecteurs */}
-      <rect x="76" y="92" width="488" height="208" fill="#e0f2fe"/>
-      <rect x="312" y="92" width="16" height="208" fill="#cbd5e1" opacity="0.8"/>
+      <Ombre cx={320} cy={304} rx={290} ry={6}/>
+      <rect x="56" y="86" width="528" height="220" rx="10" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.5"/>
+      <rect x="76" y="92" width="488" height="208" fill="url(#st-elec)"/>
+      <rect x="312" y="92" width="16" height="208" fill="#cbd5e1" opacity="0.85"/>
       {Array.from({ length: 13 }, (_, k) => <circle key={k} cx="320" cy={100 + k * 16} r="2.2" fill="white"/>)}
       {/* collecteurs */}
-      <rect x="62" y="92" width="14" height="208" fill="#b45309"/>
-      <rect x="564" y="92" width="14" height="208" fill="#9ca3af"/>
-      <text x="44" y="200" fontSize="24" fontWeight="700" fill={TXT} textAnchor="middle">−</text>
-      <text x="598" y="200" fontSize="24" fontWeight="700" fill={TXT} textAnchor="middle">+</text>
-      <text x="44" y="222" fontSize="11" fill={TXT2} textAnchor="middle">Cu</text>
-      <text x="598" y="222" fontSize="11" fill={TXT2} textAnchor="middle">Al</text>
+      <rect x="62" y="92" width="14" height="208" fill="url(#st-cu)"/>
+      <rect x="564" y="92" width="14" height="208" fill="url(#st-al)"/>
+      <text x="38" y="200" fontSize="26" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">−</text>
+      <text x="604" y="200" fontSize="26" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">+</text>
+      <text x="38" y="222" fontSize="13" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Cu</text>
+      <text x="604" y="222" fontSize="13" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Al</text>
       {/* liant conducteur entre billes et collecteurs */}
       {billesNeg.map(([x, y], k) => {
         const [x2, y2] = k === 0 || k === 2 || k === 4 ? [76, y] : billesNeg[k - 1];
@@ -485,17 +500,17 @@ export function SimulationStockage() {
           </g>
         );
       })}
-      <text x="160" y="318" fontSize="13" fontWeight="700" fill={TXT} textAnchor="middle">particules de graphite (−)</text>
-      <text x="320" y="318" fontSize="12" fontWeight="700" fill={TXT2} textAnchor="middle">séparateur</text>
-      <text x="482" y="318" fontSize="13" fontWeight="700" fill={TXT} textAnchor="middle">particules d'oxyde NMC (+)</text>
+      <text x="160" y="323" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">particules de graphite (−)</text>
+      <text x="320" y="323" fontSize="13" fontWeight="700" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">séparateur</text>
+      <text x="482" y="323" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">particules d'oxyde NMC (+)</text>
       {/* jauge de charge, comme sur un téléphone */}
       {(() => {
         const pc = Math.round(etat.soc * 100);
         const c = pc > 50 ? '#16a34a' : pc > 20 ? '#f59e0b' : '#dc2626';
         return (
           <g transform="translate(92 6)">
-            <rect x="0" y="0" width="84" height="30" rx="6" fill="white" stroke={TXT} strokeWidth="2.5"/>
-            <rect x="84" y="9" width="6" height="12" rx="2" fill={TXT}/>
+            <rect x="0" y="0" width="84" height="30" rx="6" fill="url(#ee-metal)" stroke="#334155" strokeWidth="2.5"/>
+            <rect x="84" y="9" width="6" height="12" rx="2" fill="#334155"/>
             <rect x="3.5" y="3.5" width={77 * etat.soc} height="23" rx="3.5" fill={c}/>
             <text x="42" y="21" fontSize="15" fontWeight="800" fill={TXT} textAnchor="middle"
               stroke="white" strokeWidth="3" paintOrder="stroke">{pc} %</text>
@@ -505,9 +520,9 @@ export function SimulationStockage() {
       })()}
       {/* légende */}
       <g transform="translate(410 12)">
-        <circle cx="0" cy="0" r="6" fill={COUL.li}/><text x="10" y="4" fontSize="12" fill={TXT}>ion Li⁺</text>
-        <circle cx="66" cy="0" r="3.5" fill={COUL.elec}/><text x="74" y="4" fontSize="12" fill={TXT}>électron</text>
-        <circle cx="140" cy="0" r="6" fill={COUL.anion}/><text x="150" y="4" fontSize="12" fill={TXT}>anion</text>
+        <circle cx="0" cy="0" r="6" fill={COUL.li}/><text x="10" y="5" fontSize="13.5" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">ion Li⁺</text>
+        <circle cx="72" cy="0" r="3.5" fill={COUL.elec}/><text x="80" y="5" fontSize="13.5" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">électron</text>
+        <circle cx="152" cy="0" r="6" fill={COUL.anion}/><text x="162" y="5" fontSize="13.5" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">anion</text>
       </g>
       <Cadre actif={hl('neg')} x={58} y={88} w={196} h={216}/>
       <Cadre actif={hl('pos')} x={386} y={88} w={196} h={216}/>
@@ -541,11 +556,13 @@ export function SimulationStockage() {
   // ════════════════ SCHÉMA DE L'ASSEMBLAGE ════════════════
   const schemaAssemblage = (() => {
     const lignes = Math.min(nP, 6), cols = Math.min(nS, 10);
-    const w = Math.min(cols <= 4 ? 70 : 44, 520 / cols - 10), h = lignes <= 3 ? 32 : 22;   // plus grandes quand il y en a peu
+    const w = Math.min(cols <= 4 ? 112 : 44, 520 / cols - 10), h = lignes <= 3 ? 52 : 22;   // plus grandes quand il y en a peu
     const x0 = 320 - (cols * (w + 10)) / 2, y0 = 140 - (lignes * (h + 8)) / 2;
     return (
-      <svg viewBox="0 0 640 300" role="img" aria-label="Assemblage de cellules en série et en parallèle" className="es-schema" style={{ background: 'white', borderRadius: 8, border: `1px solid #cbd5e1` }}>
-        <text x="320" y="26" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">
+      <svg viewBox="0 0 640 300" role="img" aria-label="Assemblage de cellules en série et en parallèle" className="es-schema" style={{ borderRadius: 8, border: `1px solid #cbd5e1` }}>
+        <DefsEnergie/>
+        <FondLabo W={640} H={300} ySol={246}/>
+        <text x="320" y="26" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">
           {nS} en série × {nP} en parallèle = {bat.n} cellule{bat.n > 1 ? 's' : ''} « {cel.nom} »
         </text>
         <line x1={x0 - 20} y1={y0 - 4} x2={x0 - 20} y2={y0 + lignes * (h + 8) - 8} stroke={TXT} strokeWidth="2"/>
@@ -566,7 +583,8 @@ export function SimulationStockage() {
                     <line x1={px + w * 0.8} y1={py - 3} x2={px + w * 0.8} y2={py + h * 0.5} stroke="#b45309" strokeWidth="2.5"/>
                   </g>;
                 })() : <rect x={x0 + c * (w + 10)} y={y0 + l * (h + 8)} width={w} height={h} rx="5" fill={cel.c} stroke={TXT} strokeWidth="1.5"/>}
-                <text x={x0 + c * (w + 10) + w / 2} y={y0 + l * (h + 8) + h / 2 + 4} fontSize={h > 25 ? 13 : 11} fill={cel.id === 'patate' ? '#3f2a12' : 'white'} textAnchor="middle" fontWeight="700">{fmt(cel.U, 1)} V</text>
+                {cel.id !== 'patate' && <g><rect x={x0 + c * (w + 10) + 2} y={y0 + l * (h + 8) + 2} width={w - 4} height={Math.max(4, h * 0.3)} rx="3" fill="#fff" opacity="0.28"/><rect x={x0 + c * (w + 10) + w - 1} y={y0 + l * (h + 8) + h * 0.3} width="4" height={h * 0.4} rx="1.5" fill="#475569"/></g>}
+                <text x={x0 + c * (w + 10) + w / 2} y={y0 + l * (h + 8) + h / 2 + 4} fontSize={h > 25 ? 16 : 11} fill={cel.id === 'patate' ? '#3f2a12' : 'white'} textAnchor="middle" fontWeight="700">{fmt(cel.U, 1)} V</text>
               </g>
             ))}
           </g>
@@ -580,7 +598,7 @@ export function SimulationStockage() {
             ...(rev2.energie ? [[`E = ${bat.E >= 1000 ? `${fmt(bat.E / 1000, 1)} kWh` : `${fmt(bat.E, 1)} Wh`}`, '#ea580c']] : []),
             [`m = ${bat.m >= 1000 ? `${fmt(bat.m / 1000, 2)} kg` : `${fmt(bat.m, 0)} g`}`, TXT]].map(([t, c], k) => (
             <g key={k}>
-              <rect x={14 + k * 156} y="256" width="148" height="30" rx="5" fill="#0f172a"/>
+              <rect x={14 + k * 156} y="256" width="148" height="30" rx="6" fill="url(#ee-ecran)" stroke="#475569" strokeWidth="2"/>
               <text x={88 + k * 156} y="277" fontSize="15" fill="white" textAnchor="middle" fontFamily="monospace" fontWeight="700">{t}</text>
               <rect x={14 + k * 156} y="256" width="6" height="30" fill={c}/>
             </g>
