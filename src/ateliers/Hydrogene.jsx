@@ -11,6 +11,7 @@ import { Emo, Pic } from '../Pictos';
 // Modèles calés sur les mesures des annexes A et B de l'atelier.
 // ====================================================
 
+import { DefsEnergie, FondLabo, Ombre } from "../Decor";
 const H2_F = 96485;        // C/mol
 const H2_VM = 24;          // L/mol, gaz à 20 °C
 const H2_DH = 285e3;       // J/mol (enthalpie de formation de l'eau liquide)
@@ -353,27 +354,30 @@ export function SimulationHydrogene() {
   // ════════════════ SCHÉMA : MAQUETTE ════════════════
   const afficheur = (x, y, texte, c) => (
     <g>
-      <rect x={x} y={y} width="92" height="26" rx="4" fill="#0f172a"/>
+      <rect x={x} y={y} width="92" height="26" rx="5" fill="url(#ee-ecran)" stroke="#475569" strokeWidth="2"/>
       <text x={x + 46} y={y + 19} fontSize="16" fill={c} textAnchor="middle" fontFamily="monospace" fontWeight="700">{texte}</text>
     </g>
   );
   const interrupteur = (x, y, ferme, onClick, horizontal = false) => (
     <g onClick={onClick} style={{ cursor: 'pointer' }}>
       <rect x={x - 16} y={y - 16} width="32" height="32" fill="transparent"/>
-      <circle cx={horizontal ? x - 10 : x} cy={horizontal ? y : y - 10} r="3" fill={TXT}/>
-      <circle cx={horizontal ? x + 10 : x} cy={horizontal ? y : y + 10} r="3" fill={TXT}/>
+      <circle cx={horizontal ? x - 10 : x} cy={horizontal ? y : y - 10} r="4.5" fill="url(#ee-bille)" stroke="#334155" strokeWidth="1.5"/>
+      <circle cx={horizontal ? x + 10 : x} cy={horizontal ? y : y + 10} r="4.5" fill="url(#ee-bille)" stroke="#334155" strokeWidth="1.5"/>
       <line x1={horizontal ? x - 10 : x} y1={horizontal ? y : y - 10}
         x2={horizontal ? (ferme ? x + 10 : x + 7) : (ferme ? x : x + 9)}
-        y2={horizontal ? (ferme ? y : y - 9) : (ferme ? y + 10 : y + 6)} stroke={TXT} strokeWidth="2.5"/>
+        y2={horizontal ? (ferme ? y : y - 9) : (ferme ? y + 10 : y + 6)} stroke={ferme ? '#16a34a' : '#b91c1c'} strokeWidth="4" strokeLinecap="round"/>
     </g>
   );
   const tube = (x, v, couleur, nom, gauche) => {
     const yH = 40, hT = 108, hGaz = (v / H2_TUBE) * hT;
     return (
       <g>
-        <rect x={x} y={yH} width="28" height={hT} fill="#dbeafe"/>
-        <rect x={x} y={yH} width="28" height={hGaz} fill={couleur} opacity="0.35"/>
-        <rect x={x} y={yH} width="28" height={hT} fill="none" stroke={TXT} strokeWidth="2" rx="4"/>
+        <rect x={x} y={yH} width="28" height={hT} fill="url(#ee-eau)" rx="4"/>
+        <rect x={x} y={yH} width="28" height={hGaz} fill="#fff" opacity="0.7" rx="4"/>
+        <rect x={x} y={yH + hGaz - 3} width="28" height="3" fill={couleur} opacity="0.7"/>
+        <rect x={x} y={yH} width="28" height={hT} fill="url(#ee-verre)" rx="4"/>
+        <rect x={x} y={yH} width="28" height={hT} fill="none" stroke="#475569" strokeWidth="2.2" rx="4"/>
+        <rect x={x - 2} y={yH - 4} width="32" height="6" rx="3" fill="url(#ee-metal)" stroke="#475569" strokeWidth="1.3"/>
         {[0, 5, 10, 15, 20].map(g => (
           <line key={g} x1={x} y1={yH + (g / H2_TUBE) * hT} x2={x + 7} y2={yH + (g / H2_TUBE) * hT} stroke={TXT} strokeWidth="1"/>
         ))}
@@ -383,32 +387,42 @@ export function SimulationHydrogene() {
           </circle>
         ))}
         <text x={gauche ? x - 6 : x + 34} y={yH + 22} fontSize="18" fontWeight="700" fill={couleur}
-          textAnchor={gauche ? 'end' : 'start'}>{nom}</text>
+          textAnchor={gauche ? 'end' : 'start'} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">{nom}</text>
         <text x={gauche ? x - 6 : x + 34} y={yH + 40} fontSize="15" fontWeight="700" fill={couleur}
-          textAnchor={gauche ? 'end' : 'start'}>{fmt(v, 1)} mL</text>
+          textAnchor={gauche ? 'end' : 'start'} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">{fmt(v, 1)} mL</text>
       </g>
     );
   };
   const eclat = ecl / 100;
   const schemaMaquette = (
     <svg viewBox="0 0 640 300" role="img" aria-label="Maquette de la lampe à la pile à combustible"
-      className="es-schema" style={{ background: 'white', borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      className="es-schema" style={{ borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      <DefsEnergie/>
+      <defs><radialGradient id="hy-lampe"><stop offset="0" stopColor="#fffbeb"/><stop offset="0.6" stopColor="#fde047"/><stop offset="1" stopColor="#f59e0b"/></radialGradient>
+        <linearGradient id="hy-pv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3b82f6"/><stop offset="1" stopColor="#1e3a8a"/></linearGradient>
+        <radialGradient id="hy-lueur"><stop offset="0" stopColor="#fde047" stopOpacity="0.8"/><stop offset="1" stopColor="#fde047" stopOpacity="0"/></radialGradient></defs>
+      <FondLabo W={640} H={300} ySol={272}/>
+      <Ombre cx={320} cy={272} rx={310} ry={6}/>
       {/* Lampe */}
-      <circle cx="42" cy="70" r="24" fill="#fde047" opacity={0.15 + 0.85 * eclat} stroke="#a16207" strokeWidth="2"/>
+      <circle cx="42" cy="70" r="46" fill="url(#hy-lueur)" opacity={0.9 * eclat}/>
+      <rect x="36" y="92" width="12" height="22" rx="3" fill="url(#ee-metal-h)" stroke="#475569" strokeWidth="1.5"/>
+      <circle cx="42" cy="70" r="24" fill="url(#hy-lampe)" opacity={0.25 + 0.75 * eclat} stroke="#a16207" strokeWidth="2"/>
       {eclat > 0 && [0, 1, 2, 3, 4].map(k => {
         const a = (-40 + k * 20) * Math.PI / 180;
         return <line key={k} x1={42 + 30 * Math.cos(a)} y1={70 + 30 * Math.sin(a)} x2={42 + (30 + 22 * eclat) * Math.cos(a)}
           y2={70 + (30 + 22 * eclat) * Math.sin(a)} stroke="#eab308" strokeWidth="3" strokeLinecap="round"/>;
       })}
-      <text x="42" y="118" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle">Lampe</text>
+      <text x="42" y="132" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Lampe</text>
       {/* Panneau solaire */}
       <g transform="translate(100 52)">
-        <rect width="64" height="80" fill="#1e3a8a" stroke={TXT} strokeWidth="2" rx="3"/>
-        {[1, 2, 3].map(k => <line key={`h${k}`} x1="0" y1={k * 20} x2="64" y2={k * 20} stroke="#93c5fd" strokeWidth="1"/>)}
-        <line x1="32" y1="0" x2="32" y2="80" stroke="#93c5fd" strokeWidth="1"/>
+        <rect x="-3" y="-3" width="70" height="86" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2" rx="5"/>
+        <rect width="64" height="80" fill="url(#hy-pv)" rx="3"/>
+        {[1, 2, 3].map(k => <line key={`h${k}`} x1="0" y1={k * 20} x2="64" y2={k * 20} stroke="#bfdbfe" strokeWidth="1.2"/>)}
+        <line x1="32" y1="0" x2="32" y2="80" stroke="#bfdbfe" strokeWidth="1.2"/>
+        <polygon points="0,0 28,0 0,34" fill="#fff" opacity="0.22"/>
       </g>
-      <text x="132" y="150" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle">Panneau</text>
-      <text x="132" y="167" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle">solaire</text>
+      <text x="132" y="150" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Panneau</text>
+      <text x="132" y="167" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">solaire</text>
 
       {/* Câbles panneau → électrolyseur */}
       <polyline points="164,80 205,80 205,128" fill="none" stroke={COUL.elec} strokeWidth="2.5"/>
@@ -418,9 +432,11 @@ export function SimulationHydrogene() {
       {/* Électrolyseur et tubes */}
       {tube(236, etat.vH2, COUL.h2, 'H₂', true)}
       {tube(296, etat.vO2, COUL.o2, 'O₂')}
-      <rect x="226" y="152" width="112" height="84" rx="6" fill="#e0f2fe" stroke={TXT} strokeWidth="2"/>
-      <text x="282" y="186" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Électro-</text>
-      <text x="282" y="203" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">lyseur</text>
+      <rect x="226" y="152" width="112" height="84" rx="8" fill="url(#ee-eau)" stroke="#475569" strokeWidth="2.2"/>
+      <rect x="226" y="152" width="112" height="84" rx="8" fill="url(#ee-verre)"/>
+      <rect x="236" y="164" width="92" height="46" rx="5" fill="#fff" opacity="0.88"/>
+      <text x="282" y="184" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Électro-</text>
+      <text x="282" y="202" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">lyseur</text>
       {afficheur(186, 244, `${fmt(uEl, 2)} V`, '#93c5fd')}
       {afficheur(286, 244, `${fmt(iEl, 3)} A`, '#93c5fd')}
 
@@ -428,9 +444,11 @@ export function SimulationHydrogene() {
       <polyline points="250,40 250,20 474,20 474,152" fill="none" stroke={COUL.h2} strokeWidth="5" opacity="0.8"/>
       <polyline points="310,40 310,30 434,30 434,152" fill="none" stroke={COUL.o2} strokeWidth="5" opacity="0.8"/>
       {/* Pile à combustible */}
-      <rect x="400" y="152" width="110" height="84" rx="6" fill="#fee2e2" stroke={TXT} strokeWidth="2"/>
-      <text x="455" y="186" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Pile à</text>
-      <text x="455" y="203" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">combustible</text>
+      <rect x="400" y="152" width="110" height="84" rx="8" fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="2.2"/>
+      {Array.from({ length: 9 }, (_, k) => <line key={k} x1={410 + k * 11} y1="156" x2={410 + k * 11} y2="232" stroke="#fff" strokeWidth="1.3" opacity="0.4"/>)}
+      <rect x="408" y="164" width="94" height="46" rx="5" fill="#fff" opacity="0.9"/>
+      <text x="455" y="184" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Pile à</text>
+      <text x="455" y="202" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">combustible</text>
       {afficheur(404, 244, `${fmt(pt.u, 2)} V`, '#fca5a5')}
       {afficheur(504, 244, `${fmt(pt.i, 3)} A`, '#fca5a5')}
       {/* Câbles pile → charge */}
@@ -441,25 +459,25 @@ export function SimulationHydrogene() {
       {/* Charge */}
       {charge.id === 'moteur' ? (
         <g>
-          <circle cx="589" cy="196" r="20" fill="white" stroke={TXT} strokeWidth="2"/>
+          <circle cx="589" cy="196" r="22" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.2"/><circle cx="589" cy="196" r="16" fill="#fff" stroke="#94a3b8"/>
           <text x="589" y="202" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle">M</text>
           <g transform="translate(589 140)">
             <g>
-              {[0, 120, 240].map(a => <ellipse key={a} cx="0" cy="-14" rx="5" ry="14" fill="#94a3b8" transform={`rotate(${a})`}/>)}
+              {[0, 120, 240].map(a => <ellipse key={a} cx="0" cy="-14" rx="5.5" ry="14" fill="url(#ee-metal-h)" stroke="#64748b" strokeWidth="1" transform={`rotate(${a})`}/>)}
               {pt.i > 0.005 && <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.6s" repeatCount="indefinite"/>}
             </g>
-            <circle r="4" fill={TXT}/>
+            <circle r="5" fill="url(#ee-bille)" stroke="#334155" strokeWidth="1.5"/>
           </g>
         </g>
       ) : (
         <g>
-          <rect x="566" y="178" width="46" height="36" fill="white" stroke={TXT} strokeWidth="2"/>
+          <rect x="566" y="178" width="46" height="36" rx="5" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/><rect x="571" y="183" width="36" height="26" rx="3" fill="#fff"/>
           <text x="589" y="201" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle">{charge.nom}</text>
         </g>
       )}
-      <text x="589" y="120" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Charge</text>
+      <text x="589" y="110" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Charge</text>
       
-      <text x="320" y="292" fontSize="14" fill={TXT2} textAnchor="middle">
+      <text x="320" y="292" fontSize="14.5" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">
         Chronomètre : {fmt(etat.t / 60, 1)} min{marche ? ` (accéléré × ${vitesse})` : ''}
       </text>
       <Cadre actif={hl('lampe')} x={10} y={36} w={170} h={140}/>
@@ -480,7 +498,8 @@ export function SimulationHydrogene() {
   const dureeHelice = iBanc > 0.05 ? Math.max(0.2, 2.5 - iBanc * 0.22) : 0;
   const schemaBanc = (
     <svg viewBox="0 0 400 366" role="img" aria-label="Banc de la pile à combustible"
-      className="es-schema-compact" style={{ background: 'white', borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      className="es-schema-compact" style={{ background: 'linear-gradient(#fffaf3, #f1e6d6)', borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      <DefsEnergie/>
       {cadreModule('reservoir', 6, 34, 108, 88)}
       {cadreModule('detendeur', 130, 34, 68, 88)}
       {cadreModule('capteurs', 214, 34, 118, 88)}
@@ -495,32 +514,33 @@ export function SimulationHydrogene() {
         <polygon points="348,128 356,142 364,128" fill="#dc2626"/>
         <text x="190" y="52" fontSize="16" fontWeight="700" fill="#dc2626">H₂</text>
         {/* Réservoir */}
-        <rect x="14" y="44" width="90" height="36" rx="16" fill="#e5e7eb" stroke={TXT} strokeWidth="2"/>
-        <rect x="14" y="44" width="16" height="36" rx="6" fill="#dc2626"/>
-        <rect x="88" y="44" width="16" height="36" rx="6" fill="#dc2626"/>
+        <rect x="14" y="44" width="90" height="36" rx="16" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/>
+        <rect x="14" y="44" width="16" height="36" rx="6" fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="1.5"/>
+        <rect x="88" y="44" width="16" height="36" rx="6" fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="1.5"/>
+        <rect x="34" y="48" width="50" height="6" rx="3" fill="#fff" opacity="0.7"/>
         <text x="60" y="104" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Réservoir</text>
         {/* Détendeur */}
-        <circle cx="156" cy="62" r="17" fill="white" stroke={TXT} strokeWidth="2"/>
-        <line x1="156" y1="62" x2="166" y2="54" stroke="#dc2626" strokeWidth="2"/>
+        <circle cx="156" cy="62" r="19" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/><circle cx="156" cy="62" r="14" fill="url(#ee-cadran)" stroke="#94a3b8"/>
+        <line x1="156" y1="62" x2="166" y2="54" stroke="#dc2626" strokeWidth="2.5" strokeLinecap="round"/><circle cx="156" cy="62" r="2.5" fill="#0f172a"/>
         <text x="156" y="104" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Détendeur</text>
         {/* Capteurs */}
-        <rect x="228" y="46" width="90" height="32" rx="4" fill="white" stroke={TXT} strokeWidth="2"/>
+        <rect x="228" y="46" width="90" height="32" rx="6" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/><rect x="233" y="50" width="80" height="24" rx="3" fill="#fff" opacity="0.9"/>
         <text x="273" y="68" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">débit, T</text>
         <text x="273" y="104" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Capteurs</text>
         {/* Ventilateur */}
         <g transform="translate(238 168)">
-          <circle r="22" fill="white" stroke={TXT} strokeWidth="2"/>
+          <circle r="24" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/><circle r="19" fill="#f8fafc" stroke="#94a3b8"/>
           <g>
-            {[0, 90, 180, 270].map(a => <ellipse key={a} cx="0" cy="-10" rx="4.5" ry="10" fill="#60a5fa" transform={`rotate(${a})`}/>)}
+            {[0, 90, 180, 270].map(a => <ellipse key={a} cx="0" cy="-10" rx="5" ry="10" fill="#60a5fa" stroke="#1d4ed8" strokeWidth="1" transform={`rotate(${a})`}/>)}
             {dureeHelice > 0 && <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur={`${dureeHelice}s`} repeatCount="indefinite"/>}
           </g>
         </g>
         <line x1="262" y1="168" x2="284" y2="168" stroke="#60a5fa" strokeWidth="4"/>
         <text x="238" y="208" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Ventilateur</text>
         {/* Pile : 10 cellules */}
-        <rect x="296" y="142" width="96" height="82" rx="4" fill="#fee2e2" stroke={TXT} strokeWidth="2"/>
+        <rect x="296" y="142" width="96" height="82" rx="5" fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="2.2"/>
         {Array.from({ length: BANC_N + 1 }, (_, k) => (
-          <line key={k} x1={302 + k * 8.4} y1="146" x2={302 + k * 8.4} y2="220" stroke="#7f1d1d" strokeWidth="2"/>
+          <line key={k} x1={302 + k * 8.4} y1="146" x2={302 + k * 8.4} y2="220" stroke="#fff" strokeWidth="1.8" opacity="0.55"/>
         ))}
         <text x="352" y="244" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Pile</text>
         <text x="352" y="262" fontSize="16" fill={TXT2} textAnchor="middle">10 cellules</text>
@@ -528,7 +548,7 @@ export function SimulationHydrogene() {
         <polyline points="308,224 308,274 82,274 82,258" fill="none" stroke={COUL.pile} strokeWidth="2.5"/>
         <polyline points="296,220 158,220" fill="none" stroke={COUL.elec} strokeWidth="2.5"/>
         {/* Charge électronique */}
-        <rect x="14" y="146" width="136" height="112" rx="6" fill="#f1f5f9" stroke={TXT} strokeWidth="2"/>
+        <rect x="14" y="146" width="136" height="112" rx="8" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.2"/>
         {afficheur(36, 154, `${fmt(iBanc, 2)} A`, '#fca5a5')}
         {afficheur(36, 186, `${fmt(uB, 2)} V`, '#93c5fd')}
         {afficheur(36, 218, `${fmt(pB, 1)} W`, '#86efac')}

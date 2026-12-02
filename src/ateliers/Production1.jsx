@@ -10,6 +10,7 @@ import { Emo, Pic } from '../Pictos';
 // Modèle calé sur la courbe de rendement de l'activité (P_hyd = 18 W)
 // ====================================================
 
+import { DefsEnergie, FondLabo, Ombre, Cadran } from "../Decor";
 const PR_Q_REF = 6.7e-5;       // m³/s, débit de référence (robinet à 80 %)
 const PR_P_REF = 2.69e5;       // Pa, pression correspondante (≈ 2,7 bar)
 const PR_R_JET = 1.0e-3;       // m, rayon du jet (diamètre 2,0 mm)
@@ -174,7 +175,7 @@ export function SimulationProduction1() {
   }
   const afficheur = (x, y, texte, c, w = 96) => (
     <g>
-      <rect x={x} y={y} width={w} height="26" rx="4" fill="#0f172a"/>
+      <rect x={x} y={y} width={w} height="26" rx="5" fill="url(#ee-ecran)" stroke="#475569" strokeWidth="2"/>
       <text x={x + w / 2} y={y + 19} fontSize="16" fill={c} textAnchor="middle" fontFamily="monospace" fontWeight="700">{texte}</text>
     </g>
   );
@@ -323,84 +324,99 @@ export function SimulationProduction1() {
   const seauH = 60 * seau.v;
   const schema = (
     <svg className="es-schema" viewBox="0 0 640 320" role="img" aria-label="Conduite forcée, turbine Pelton et alternateur"
-      style={{ background: 'white', borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      style={{ borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      <DefsEnergie/>
+      <FondLabo W={640} H={320} ySol={300}/>
+      <Ombre cx={305} cy={300} rx={260} ry={7}/>
       {/* Robinet et conduite forcée */}
-      <rect x="20" y="22" width="60" height="18" rx="4" fill="#94a3b8" stroke={TXT} strokeWidth="1.5"/>
+      <rect x="20" y="22" width="62" height="20" rx="5" fill="url(#ee-metal)" stroke="#475569" strokeWidth="1.8"/>
+      <rect x="14" y="19" width="10" height="26" rx="3" fill="url(#ee-metal-h)" stroke="#475569" strokeWidth="1.5"/>
+      <rect x="78" y="19" width="10" height="26" rx="3" fill="url(#ee-metal-h)" stroke="#475569" strokeWidth="1.5"/>
       <g transform="translate(50 22)">
         <line x1="0" y1="0" x2={22 * Math.cos(angleRob * Math.PI / 180)} y2={-12 + 12 * Math.sin(angleRob * Math.PI / 180)}
           stroke="#dc2626" strokeWidth="5" strokeLinecap="round"/>
+        <circle cx={22 * Math.cos(angleRob * Math.PI / 180)} cy={-12 + 12 * Math.sin(angleRob * Math.PI / 180)} r="5" fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="1.2"/>
       </g>
-      <text x="50" y="62" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Robinet</text>
-      <path d="M 80 31 L 150 31 Q 170 31 170 51 L 170 180 Q 170 200 190 200 L 214 200" fill="none" stroke="#64748b" strokeWidth="13"/>
-      <path d="M 80 31 L 150 31 Q 170 31 170 51 L 170 180 Q 170 200 190 200 L 214 200" fill="none" stroke="#93c5fd" strokeWidth="8"
+      <text x="50" y="66" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Robinet</text>
+      <path d="M 80 31 L 150 31 Q 170 31 170 51 L 170 180 Q 170 200 190 200 L 214 200" fill="none" stroke="#475569" strokeWidth="17"/>
+      <path d="M 80 31 L 150 31 Q 170 31 170 51 L 170 180 Q 170 200 190 200 L 214 200" fill="none" stroke="#b6c3d4" strokeWidth="13"/>
+      <path d="M 80 31 L 150 31 Q 170 31 170 51 L 170 180 Q 170 200 190 200 L 214 200" fill="none" stroke="#e2e8f0" strokeWidth="3" strokeLinecap="round" transform="translate(-3 -3)" opacity="0.8"/>
+      <path d="M 80 31 L 150 31 Q 170 31 170 51 L 170 180 Q 170 200 190 200 L 214 200" fill="none" stroke="#3b82f6" strokeWidth="7"
         strokeDasharray={ouv > 0 ? '8 8' : 'none'}>
         {ouv > 0 && <animate attributeName="stroke-dashoffset" from="0" to="-32" dur={`${Math.max(0.3, 1.6 / s)}s`} repeatCount="indefinite"/>}
       </path>
-      <text x="182" y="120" fontSize="15" fontWeight="700" fill={TXT} transform="rotate(90 182 120)" textAnchor="middle">conduite forcée</text>
+      <text x="188" y="120" fontSize="15" fontWeight="700" fill={TXT} transform="rotate(90 188 120)" textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">conduite forcée</text>
       {/* Manomètre (apparaît à l'étape qui l'utilise) */}
       {revele.mano && <g>
       <line x1="170" y1="90" x2="130" y2="90" stroke="#64748b" strokeWidth="4"/>
-      <circle cx="110" cy="90" r="24" fill="white" stroke={TXT} strokeWidth="2.5"/>
-      <line x1="110" y1="90" x2={110 + 18 * Math.sin(aMano)} y2={90 - 18 * Math.cos(aMano)} stroke="#dc2626" strokeWidth="2.5"/>
+      <Cadran cx={110} cy={90} r={24} angle={aMano}/>
       <text x="110" y="135" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">{fmt(p / 1e5, 2)} bar</text>
-      <text x="110" y="153" fontSize="15" fill={TXT2} textAnchor="middle">manomètre</text>
+      <text x="110" y="153" fontSize="15" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">manomètre</text>
       </g>}
       {/* Injecteur et jet */}
-      <polygon points="214,193 232,198 232,202 214,207" fill="#475569"/>
+      <polygon points="212,191 234,198 234,202 212,209" fill="url(#ee-metal)" stroke="#334155" strokeWidth="1.5"/>
       {ouv > 0 && (
         <line x1="232" y1="200" x2={cx - 8} y2="200" stroke="#2563eb" strokeWidth={2 + 2 * s} strokeDasharray="6 4">
           <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.25s" repeatCount="indefinite"/>
         </line>
       )}
-      <text x="250" y="226" fontSize="16" fontWeight="700" fill="#2563eb">jet</text>
+      <text x="250" y="226" fontSize="16" fontWeight="700" fill="#1d4ed8" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">jet</text>
       {/* Roue Pelton */}
       <g transform={`translate(${cx} ${cy})`}>
         <g>
-          <circle r={rRoue - 14} fill="#fee2e2" stroke="#b91c1c" strokeWidth="2"/>
+          <circle r={rRoue - 14} fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.5"/>
+          <circle r={rRoue - 22} fill="none" stroke="#fff" strokeWidth="2" opacity="0.5"/>
           {Array.from({ length: 12 }, (_, k) => (
             <g key={k} transform={`rotate(${k * 30})`}>
-              <path d={`M -9 ${rRoue - 16} Q 0 ${rRoue + 8} 9 ${rRoue - 16} Z`} fill="#dc2626" stroke="#7f1d1d" strokeWidth="1"/>
+              <path d={`M -9 ${rRoue - 16} Q 0 ${rRoue + 8} 9 ${rRoue - 16} Z`} fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="1.3"/>
             </g>
           ))}
-          <line x1="-40" y1="0" x2="40" y2="0" stroke="#7f1d1d" strokeWidth="3"/>
+          <line x1="-38" y1="0" x2="38" y2="0" stroke="#64748b" strokeWidth="4" strokeLinecap="round"/><line x1="0" y1="-38" x2="0" y2="38" stroke="#64748b" strokeWidth="4" strokeLinecap="round"/>
           {tourVisuel > 0 && <animateTransform attributeName="transform" type="rotate" from="0" to="-360"
             dur={`${tourVisuel}s`} repeatCount="indefinite"/>}
         </g>
-        <circle r="7" fill={TXT}/>
+        <circle r="9" fill="url(#ee-bille)" stroke="#334155" strokeWidth="2"/>
       </g>
-      <text x={cx} y="36" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">Turbine Pelton</text>
+      <text x={cx} y="36" fontSize="17" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Turbine Pelton</text>
       {/* Chute d'eau dans le bac */}
-      <rect x="230" y="258" width="150" height="38" rx="4" fill="#dbeafe" stroke={TXT} strokeWidth="1.5"/>
+      <rect x="226" y="252" width="158" height="48" rx="6" fill="#f1f5f9" stroke="#64748b" strokeWidth="2.5"/>
+      <rect x="232" y="266" width="146" height="30" rx="3" fill="url(#ee-eau)"/>
+      <rect x="236" y="256" width="6" height="38" rx="3" fill="#fff" opacity="0.6"/>
       {ouv > 0 && [0, 1, 2].map(k => (
         <circle key={k} cx={cx - 20 + k * 20} cy="230" r="3" fill="#2563eb">
           <animate attributeName="cy" from="210" to="262" dur={`${0.5 + k * 0.15}s`} repeatCount="indefinite"/>
         </circle>
       ))}
       {/* Arbre et alternateur */}
-      <line x1={cx} y1={cy} x2="410" y2={cy} stroke={TXT} strokeWidth="5"/>
-      <rect x="410" y="104" width="76" height="72" rx="10" fill="#e0e7ff" stroke={TXT} strokeWidth="2"/>
-      <text x="448" y="136" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle">Alter-</text>
-      <text x="448" y="154" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle">nateur</text>
-      {revele.poles && <text x="448" y="198" fontSize="15" fill={TXT2} textAnchor="middle">4 paires de pôles</text>}
+      <line x1={cx} y1={cy} x2="410" y2={cy} stroke="#334155" strokeWidth="7"/><line x1={cx} y1={cy - 2} x2="410" y2={cy - 2} stroke="#cbd5e1" strokeWidth="2"/>
+      <Ombre cx={448} cy={182} rx={44} ry={5}/>
+      <rect x="410" y="104" width="76" height="72" rx="10" fill="url(#ee-bleu)" stroke="#312e81" strokeWidth="2.2"/>
+      {[0, 1, 2, 3, 4].map(k => <line key={k} x1={418 + k * 14} y1="108" x2={418 + k * 14} y2="172" stroke="#fff" strokeWidth="1.5" opacity="0.45"/>)}
+      <rect x="414" y="108" width="68" height="10" rx="5" fill="#fff" opacity="0.35"/>
+      <rect x="420" y="124" width="56" height="40" rx="6" fill="#fff" opacity="0.85"/>
+      <text x="448" y="141" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">Alter-</text>
+      <text x="448" y="157" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">nateur</text>
+      {revele.poles && <text x="448" y="198" fontSize="15" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">4 paires de pôles</text>}
       {revele.charge && <g>
       {/* Charge (rhéostat) */}
       <polyline points="486,120 540,120 540,96" fill="none" stroke={COUL.elec} strokeWidth="2.5"/>
       <polyline points="486,160 600,160 600,96" fill="none" stroke={COUL.elec} strokeWidth="2.5"/>
-      <rect x="530" y="52" width="80" height="44" rx="4" fill="white" stroke={TXT} strokeWidth="2"/>
+      <rect x="530" y="52" width="80" height="44" rx="6" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2"/><rect x="536" y="58" width="68" height="32" rx="3" fill="#fff" stroke="#94a3b8"/>
       <text x="570" y="79" fontSize={R === 0 || R === Infinity ? 12 : 15} fontWeight="700" fill={TXT} textAnchor="middle">{nomCharge(R)}</text>
-      <text x="570" y="42" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle">Charge</text>
+      <text x="570" y="42" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Charge</text>
       {afficheur(512, 176, `${fmt(pt.U, 2)} V`, '#93c5fd', 110)}
       {afficheur(512, 208, `${fmt(pt.I, 3)} A`, '#fca5a5', 110)}
-      <text x="567" y="252" fontSize="15" fill={TXT2} textAnchor="middle">valeurs efficaces</text>
+      <text x="567" y="252" fontSize="15" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">valeurs efficaces</text>
       </g>}
       {revele.seau && <g>
       {/* Seau de 1 L pour mesurer le débit */}
-      <path d="M 26 236 L 32 300 L 88 300 L 94 236" fill="none" stroke={TXT} strokeWidth="2.5"/>
+      <path d="M 26 236 L 32 300 L 88 300 L 94 236 Z" fill="url(#ee-verre)" stroke="#475569" strokeWidth="2.5"/>
+      <ellipse cx="60" cy="236" rx="34" ry="5" fill="#e2e8f0" stroke="#475569" strokeWidth="2"/>
       <clipPath id="prSeau"><path d="M 26 236 L 32 300 L 88 300 L 94 236 Z"/></clipPath>
-      <rect x="20" y={300 - seauH} width="80" height={seauH} fill="#60a5fa" opacity="0.6" clipPath="url(#prSeau)"/>
+      <rect x="20" y={300 - seauH} width="80" height={seauH} fill="url(#ee-eau-fonce)" opacity="0.85" clipPath="url(#prSeau)"/>
       <line x1="24" y1="240" x2="96" y2="240" stroke="#1d4ed8" strokeWidth="1" strokeDasharray="3 3"/>
-      <text x="100" y="246" fontSize="15" fill="#1d4ed8">1 L</text>
-      <text x="60" y="226" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle">
+      <text x="104" y="246" fontSize="15" fill="#1d4ed8" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">1 L</text>
+      <text x="60" y="224" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">
         {seau.fini ? `${fmt(seau.fini, 1)} s` : seau.actif ? `${fmt(seau.t, 1)} s` : 'seau'}
       </text>
       </g>}

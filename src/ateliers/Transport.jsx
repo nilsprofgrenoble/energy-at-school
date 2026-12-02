@@ -12,6 +12,7 @@ import { Emo, Pic } from '../Pictos';
 // rendements retrouvés à 1,3 point près, V1 et V2 à quelques dixièmes de volt.
 // ====================================================
 
+import { DefsEnergie, Ombre } from "../Decor";
 const TR_E = 26.37;                  // V, tension à vide du générateur
 const TR_RG = 0.332;                 // Ω, résistance interne du générateur (sa tension baisse quand il débite)
 const TR_R = 4.124;                  // Ω, résistance équivalente des charges (≈ 4,15 Ω dans toutes les mesures)
@@ -205,42 +206,60 @@ export function SimulationTransport() {
   // ════════════════ SCHÉMA ════════════════
   const afficheur = (x, y, texte, c, w = 104) => (
     <g>
-      <rect x={x} y={y} width={w} height="26" rx="4" fill="#0f172a"/>
+      <rect x={x} y={y} width={w} height="26" rx="5" fill="url(#ee-ecran)" stroke="#475569" strokeWidth="2"/>
       <text x={x + w / 2} y={y + 19} fontSize="15" fill={c} textAnchor="middle" fontFamily="monospace" fontWeight="700">{texte}</text>
     </g>
   );
   const symboleTransfo = (x, m, nom) => (
     <g>
-      <circle cx={x - 13} cy="140" r="24" fill="none" stroke={TXT} strokeWidth="2.5"/>
-      <circle cx={x + 13} cy="140" r="24" fill="none" stroke={TXT} strokeWidth="2.5"/>
-      <text x={x} y="98" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle">{nom}</text>
-      {revele.reglages && <text x={x} y="190" fontSize="15" fontWeight="700" fill={COUL.ligne} textAnchor="middle">m = {fmt(m, m % 1 ? 1 : 0)}</text>}
+      <Ombre cx={x} cy={174} rx={46} ry={5}/>
+      <rect x={x - 40} y="104" width="80" height="72" rx="10" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.2"/>
+      <rect x={x - 34} y="108" width="68" height="8" rx="4" fill="#fff" opacity="0.6"/>
+      <circle cx={x - 13} cy="140" r="24" fill="#f8fafc" fillOpacity="0.9" stroke={TXT} strokeWidth="2.5"/>
+      <circle cx={x + 13} cy="140" r="24" fill="#f8fafc" fillOpacity="0.55" stroke={TXT} strokeWidth="2.5"/>
+      <text x={x} y="94" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#eaf4ff" strokeWidth="3" paintOrder="stroke">{nom}</text>
+      {revele.reglages && <text x={x} y="194" fontSize="16" fontWeight="700" fill={COUL.ligne} textAnchor="middle" stroke="#e8f5df" strokeWidth="3" paintOrder="stroke">m = {fmt(m, m % 1 ? 1 : 0)}</text>}
     </g>
   );
   const ep = 2 + cable.S * 2;
   const eclat = Math.min(1, r.P2 / 110);
   const schema = (
-    <svg viewBox="0 0 640 300" role="img" aria-label="Réseau de transport : générateur, transformateurs, ligne et habitations" className="es-schema" style={{ background: 'white', borderRadius: 8, border: `1px solid #cbd5e1` }}>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Réseau de transport : générateur, transformateurs, ligne et habitations" className="es-schema" style={{ borderRadius: 8, border: `1px solid #cbd5e1` }}>
+      <DefsEnergie/>
+      <defs>
+        <linearGradient id="tr-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfdbfe"/><stop offset="1" stopColor="#f0f9ff"/></linearGradient>
+        <linearGradient id="tr-herbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bbf7d0"/><stop offset="1" stopColor="#86c98f"/></linearGradient>
+        <radialGradient id="tr-lueur"><stop offset="0" stopColor="#fde047" stopOpacity="0.9"/><stop offset="1" stopColor="#fde047" stopOpacity="0"/></radialGradient>
+      </defs>
+      <rect x="0" y="0" width="640" height="300" fill="url(#tr-ciel)"/>
+      <rect x="0" y="200" width="640" height="100" fill="url(#tr-herbe)"/>
+      <path d="M 0 200 Q 120 188 240 200 T 480 200 T 640 198 L 640 206 L 0 206 Z" fill="#6fbf7f" opacity="0.7"/>
+      <g fill="#fff" opacity="0.85"><ellipse cx="300" cy="34" rx="30" ry="9"/><ellipse cx="318" cy="28" rx="18" ry="9"/><ellipse cx="540" cy="48" rx="26" ry="8"/><ellipse cx="524" cy="43" rx="14" ry="7"/></g>
       {/* Éolienne et générateur */}
+      <Ombre cx={48} cy={198} rx={34} ry={5}/>
+      <polygon points="45,52 51,52 53,116 43,116" fill="url(#ee-metal-h)" stroke="#64748b" strokeWidth="1.2"/>
       <g transform="translate(48 52)">
-        <line x1="0" y1="0" x2="0" y2="44" stroke="#64748b" strokeWidth="3"/>
         <g>
-          {[0, 120, 240].map(a => <ellipse key={a} cx="0" cy="-14" rx="3.5" ry="14" fill="#94a3b8" transform={`rotate(${a})`}/>)}
+          {[0, 120, 240].map(a => <path key={a} d="M -3.5 -4 Q -5 -26 0 -44 Q 5 -26 3.5 -4 Z" fill="url(#ee-metal-h)" stroke="#64748b" strokeWidth="1.2" transform={`rotate(${a})`}/>)}
           <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="3s" repeatCount="indefinite"/>
         </g>
-        <circle r="3" fill={TXT}/>
+        <rect x="-5" y="-5" width="16" height="10" rx="4" fill="url(#ee-metal)" stroke="#475569" strokeWidth="1.5"/>
+        <circle r="5" fill="url(#ee-bille)" stroke="#334155" strokeWidth="1.5"/>
       </g>
-      <circle cx="48" cy="140" r="24" fill="white" stroke={TXT} strokeWidth="2.5"/>
+      <circle cx="48" cy="140" r="26" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.5"/><circle cx="48" cy="140" r="21" fill="#fff" stroke="#94a3b8" strokeWidth="1"/>
       <path d="M 36 140 Q 42 128 48 140 T 60 140" fill="none" stroke={TXT} strokeWidth="2"/>
-      <text x="48" y="186" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">parc éolien</text>
+      <text x="48" y="188" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#e8f5df" strokeWidth="3" paintOrder="stroke">parc éolien</text>
       {/* Fils générateur → T1 */}
       <polyline points="48,116 48,106 100,106 100,130 113,130" fill="none" stroke={COUL.gen} strokeWidth="2.5"/>
       <polyline points="48,164 48,174 100,174 100,150 113,150" fill="none" stroke={COUL.gen} strokeWidth="2.5"/>
       {symboleTransfo(150, m1, 'transfo 1')}
       {/* Ligne */}
+      <polyline points="187,130 202,130 202,108 436,108 436,130 451,130" fill="none" stroke="#0f172a" strokeOpacity="0.18" strokeWidth={ep + 4} transform="translate(0 4)"/>
+      <polyline points="187,150 202,150 202,172 436,172 436,150 451,150" fill="none" stroke="#0f172a" strokeOpacity="0.18" strokeWidth={ep + 4} transform="translate(0 4)"/>
       <polyline points="187,130 202,130 202,108 436,108 436,130 451,130" fill="none" stroke={cable.c} strokeWidth={ep}/>
       <polyline points="187,150 202,150 202,172 436,172 436,150 451,150" fill="none" stroke={cable.c} strokeWidth={ep}/>
-      <text x="320" y="78" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">
+      <polyline points="202,106 436,106" fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.6"/>
+      <text x="320" y="78" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#eaf4ff" strokeWidth="3" paintOrder="stroke">
         ligne : 2 câbles {cable.nom}s de {Lr >= 1000 ? `${fmt(Lr / 1000, 1)} km` : `${Lr} m`}{revele.cables ? ` (S = ${fmt(cable.S, 1)} mm²)` : ''}
       </text>
       {[0, 1, 2].map(k => (
@@ -252,10 +271,14 @@ export function SimulationTransport() {
       {/* Habitations */}
       <polyline points="525,130 540,130 540,106 592,106 592,118" fill="none" stroke={COUL.charge} strokeWidth="2.5"/>
       <polyline points="525,150 540,150 540,174 556,174 556,168 572,168" fill="none" stroke={COUL.charge} strokeWidth="2.5"/>
-      <polygon points="568,140 592,118 616,140" fill="#fed7aa" stroke={TXT} strokeWidth="2"/>
+      <Ombre cx={592} cy={170} rx={36} ry={5}/>
+      <circle cx="592" cy="154" r="34" fill="url(#tr-lueur)" opacity={0.15 + 0.85 * eclat}/>
+      <rect x="600" y="118" width="8" height="18" fill="#b45309" stroke={TXT} strokeWidth="1.5"/>
       <rect x="572" y="140" width="40" height="28" fill="#fff7ed" stroke={TXT} strokeWidth="2"/>
-      <circle cx="592" cy="152" r="8" fill="#fde047" opacity={0.2 + 0.8 * eclat} stroke="#a16207"/>
-      <text x="592" y="190" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">habitations</text>
+      <polygon points="564,142 592,116 620,142" fill="#ea580c" stroke="#7c2d12" strokeWidth="2"/>
+      <rect x="578" y="146" width="14" height="14" rx="2" fill="#fde047" fillOpacity={0.2 + 0.8 * eclat} stroke="#a16207" strokeWidth="1.5"/>
+      <rect x="598" y="150" width="9" height="18" rx="2" fill="#92400e" stroke="#451a03" strokeWidth="1.2"/>
+      <text x="592" y="192" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#e8f5df" strokeWidth="3" paintOrder="stroke">habitations</text>
       {/* Appareils de mesure */}
       {revele.mesures && <g>
         {afficheur(6, 210, `V₁ = ${fmt(r.V1, 1)} V`, '#86efac')}

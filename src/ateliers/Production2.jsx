@@ -11,6 +11,7 @@ import { Emo, Pic } from '../Pictos';
 // calé sur l'activité (15 L/min, 1,0 bar : 1600 tr/min à vide, rendement maximal 48 %).
 // ====================================================
 
+import { DefsEnergie, FondLabo, Ombre, Cadran } from "../Decor";
 const P2_RHO = 1000;
 const P2_R = 0.050;          // m, rayon d'impact du jet
 const P2_D = 0.050;          // m, diamètre de la poulie du frein
@@ -107,7 +108,7 @@ export function SimulationProduction2() {
   }
   const afficheur = (x, y, texte, c, w = 118) => (
     <g>
-      <rect x={x} y={y} width={w} height="28" rx="4" fill="#0f172a"/>
+      <rect x={x} y={y} width={w} height="28" rx="5" fill="url(#ee-ecran)" stroke="#475569" strokeWidth="2"/>
       <text x={x + w / 2} y={y + 20} fontSize="16" fill={c} textAnchor="middle" fontFamily="monospace" fontWeight="700">{texte}</text>
     </g>
   );
@@ -210,7 +211,7 @@ export function SimulationProduction2() {
     const L = 30 + 5 * Math.min(10, F);
     return (
       <g>
-        <rect x={x - 11} y="44" width="22" height="46" rx="4" fill="#bfdbfe" stroke={TXT} strokeWidth="1.5"/>
+        <rect x={x - 11} y="44" width="22" height="46" rx="5" fill="url(#ee-metal)" stroke="#475569" strokeWidth="1.8"/><rect x={x - 7} y="50" width="14" height="22" rx="2" fill="#fff" stroke="#94a3b8"/><rect x={x - 8} y="46" width="4" height="40" rx="2" fill="#fff" opacity="0.5"/>
         <polyline points={Array.from({ length: 9 }, (_, k) => `${x + (k % 2 ? 6 : -6)},${92 + k * L / 8}`).join(' ')}
           fill="none" stroke={TXT} strokeWidth="1.6"/>
         <line x1={x} y1={92 + L} x2={x} y2={cy - 18} stroke={COUL.frein} strokeWidth="2.5"/>
@@ -220,10 +221,14 @@ export function SimulationProduction2() {
   };
   const schema = (
     <svg viewBox="0 0 640 330" role="img" aria-label="Banc HM 150.19 : turbine Pelton et frein à bande"
-      className="es-schema" style={{ background: 'white', borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      className="es-schema" style={{ borderRadius: 8, border: `1px solid ${BORDER}` }}>
+      <DefsEnergie/>
+      <FondLabo W={640} H={330} ySol={312}/>
+      <Ombre cx={330} cy={312} rx={300} ry={7}/>
       {/* Panneau d'affichage */}
-      <rect x="12" y="30" width="176" height="152" rx="8" fill="#f1f5f9" stroke={TXT} strokeWidth="2"/>
-      <text x="100" y="22" fontSize="15" fontWeight="700" fill={TXT} textAnchor="middle">Panneau d'affichage</text>
+      <rect x="12" y="30" width="176" height="152" rx="10" fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.2"/>
+      <rect x="18" y="36" width="164" height="140" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="100" y="22" fontSize="16" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">Panneau d'affichage</text>
       <text x="26" y="52" fontSize="12.5" fill={TXT2}>débit</text>
       {afficheur(24, 56, `${fmt(qL, 1)} L/min`, '#93c5fd', 150)}
       <text x="26" y="102" fontSize="12.5" fill={TXT2}>pression</text>
@@ -231,50 +236,52 @@ export function SimulationProduction2() {
       <text x="26" y="152" fontSize="12.5" fill={TXT2}>vitesse de la roue</text>
       {afficheur(24, 156, `${fmt(e.n, 0)} tr/min`, '#c4b5fd', 150)}
       {/* Arrivée d'eau, tuyère à aiguille, manomètre */}
-      <path d="M 14 262 L 240 262" stroke="#64748b" strokeWidth="14"/>
-      <path d="M 14 262 L 240 262" stroke="#93c5fd" strokeWidth="9" strokeDasharray="8 8">
+      <path d="M 14 262 L 240 262" stroke="#475569" strokeWidth="18"/>
+      <path d="M 14 262 L 240 262" stroke="#b6c3d4" strokeWidth="14"/>
+      <path d="M 14 258 L 240 258" stroke="#fff" strokeWidth="3" opacity="0.7"/>
+      <path d="M 14 262 L 240 262" stroke="#3b82f6" strokeWidth="8" strokeDasharray="8 8">
         <animate attributeName="stroke-dashoffset" from="0" to="-32" dur={`${Math.max(0.3, 12 / qL)}s`} repeatCount="indefinite"/>
       </path>
-      <polygon points="240,248 298,256 298,268 240,276" fill="#ca8a04" stroke={TXT} strokeWidth="1.5"/>
+      <polygon points="240,246 298,256 298,268 240,278" fill="url(#ee-metal)" stroke="#334155" strokeWidth="2"/><polygon points="244,250 296,257 296,260 244,255" fill="#fff" opacity="0.6"/>
       <polygon points={`${248 + (1 - (qL - 5) / 30) * 30},259 ${292},262 ${248 + (1 - (qL - 5) / 30) * 30},265`} fill="#475569"/>
-      <text x="262" y="296" fontSize="14" fontWeight="700" fill={TXT} textAnchor="middle">tuyère à aiguille</text>
+      <text x="196" y="296" fontSize="14.5" fontWeight="700" fill={TXT} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">tuyère à aiguille</text>
       <line x1="215" y1="255" x2="215" y2="224" stroke="#64748b" strokeWidth="4"/>
-      <circle cx="215" cy="204" r="20" fill="white" stroke={TXT} strokeWidth="2.5"/>
-      <line x1="215" y1="204" x2={215 + 15 * Math.sin(aMano)} y2={204 - 15 * Math.cos(aMano)} stroke="#dc2626" strokeWidth="2.5"/>
-      <text x="160" y="240" fontSize="13" fill={TXT2} textAnchor="middle">manomètre</text>
+      <Cadran cx={215} cy={204} r={20} angle={aMano}/>
+      <text x="158" y="238" fontSize="14" fill={TXT2} textAnchor="middle" stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">manomètre</text>
       {/* Jet */}
       <line x1="298" y1="262" x2={cx - 10} y2="262" stroke="#2563eb" strokeWidth={2 + qL / 12} strokeDasharray="6 4">
         <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.25s" repeatCount="indefinite"/>
       </line>
       {/* Carter et roue Pelton */}
-      <path d={`M ${cx - 92} 312 L ${cx - 92} ${cy} A 92 92 0 0 1 ${cx + 92} ${cy} L ${cx + 92} 312 Z`} fill="#f1f5f9" stroke={TXT} strokeWidth="2" opacity="0.7"/>
+      <path d={`M ${cx - 92} 312 L ${cx - 92} ${cy} A 92 92 0 0 1 ${cx + 92} ${cy} L ${cx + 92} 312 Z`} fill="url(#ee-verre)" stroke="#64748b" strokeWidth="2.5"/>
+      <path d={`M ${cx - 92} 312 L ${cx - 92} ${cy} A 92 92 0 0 1 ${cx + 92} ${cy} L ${cx + 92} 312 Z`} fill="#e2e8f0" opacity="0.45"/>
       <g transform={`translate(${cx} ${cy})`}>
         <g>
-          <circle r={rRoue - 14} fill="#fee2e2" stroke="#b91c1c" strokeWidth="2"/>
+          <circle r={rRoue - 14} fill="url(#ee-metal)" stroke="#475569" strokeWidth="2.5"/>
           {Array.from({ length: 14 }, (_, k) => (
             <g key={k} transform={`rotate(${k * 360 / 14})`}>
-              <path d={`M -8 ${rRoue - 16} Q 0 ${rRoue + 8} 8 ${rRoue - 16} Z`} fill="#dc2626" stroke="#7f1d1d" strokeWidth="1"/>
+              <path d={`M -8 ${rRoue - 16} Q 0 ${rRoue + 8} 8 ${rRoue - 16} Z`} fill="url(#ee-rouge)" stroke="#7f1d1d" strokeWidth="1.3"/>
             </g>
           ))}
           {tourVisuel > 0 && <animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur={`${tourVisuel}s`} repeatCount="indefinite"/>}
         </g>
         {/* Poulie du frein */}
-        <circle r="18" fill="#e2e8f0" stroke={TXT} strokeWidth="2"/>
-        <circle r="4" fill={TXT}/>
+        <circle r="18" fill="url(#ee-metal)" stroke="#334155" strokeWidth="2.5"/>
+        <circle r="5" fill="url(#ee-bille)" stroke="#334155" strokeWidth="1.5"/>
       </g>
-      <text x={cx + 98} y={cy + 70} fontSize="15" fontWeight="700" fill={TXT}>roue Pelton</text>
+      <text x={cx + 98} y={cy + 70} fontSize="16" fontWeight="700" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">roue Pelton</text>
       {/* Frein à bande et dynamomètres */}
-      <rect x={cx - 64} y="10" width="128" height="14" rx="3" fill="#475569"/>
+      <rect x={cx - 64} y="10" width="128" height="14" rx="4" fill="url(#ee-metal)" stroke="#334155" strokeWidth="1.8"/>
       <line x1={cx} y1="2" x2={cx} y2="10" stroke={TXT} strokeWidth="4"/>
-      <circle cx={cx} cy="4" r="6" fill="#1e293b"/>
+      <circle cx={cx} cy="4" r="7" fill="url(#ee-bille)" stroke="#1e293b" strokeWidth="1.8"/>
       {dyn(cx - 30, F1, 'F₁', true)}
       {dyn(cx + 30, e.F2, 'F₂')}
       <path d={`M ${cx - 18} ${cy} A 18 18 0 0 1 ${cx + 18} ${cy}`} fill="none" stroke={COUL.frein} strokeWidth={F1 > 0 ? 4 : 2}/>
       <line x1={cx - 30} y1={cy - 18} x2={cx - 18} y2={cy} stroke={COUL.frein} strokeWidth="2.5"/>
       <line x1={cx + 30} y1={cy - 18} x2={cx + 18} y2={cy} stroke={COUL.frein} strokeWidth="2.5"/>
-      <text x={cx + 100} y="110" fontSize="14" fontWeight="700" fill={TXT}>frein à bande</text>
-      <text x={cx + 100} y="128" fontSize="12.5" fill={TXT2}>volant de réglage</text>
-      {bloquee && <text x={cx} y={cy + 4} fontSize="15" fontWeight="700" fill="#b91c1c" textAnchor="middle">bloquée !</text>}
+      <text x={cx + 100} y="110" fontSize="15" fontWeight="700" fill={TXT} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">frein à bande</text>
+      <text x={cx + 100} y="128" fontSize="13.5" fill={TXT2} stroke="#fffaf3" strokeWidth="3" paintOrder="stroke">volant de réglage</text>
+      {bloquee && <text x={cx} y={cy + 4} fontSize="15" fontWeight="700" fill="#b91c1c" textAnchor="middle" stroke="#fff" strokeWidth="3" paintOrder="stroke">bloquée !</text>}
       <Cadre actif={hl('panneau')} x={6} y={4} w={188} h={184}/>
       <Cadre actif={hl('tuyere')} x={186} y={180} w={124} h={124}/>
       <Cadre actif={hl('roue')} x={cx - 96} y={cy - 96} w={192} h={200}/>
