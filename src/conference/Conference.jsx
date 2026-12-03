@@ -57,7 +57,7 @@ function RejoindreForm({ onRejoint, message }) {
   );
 }
 
-function QuestionEleve({ eleve, etat, rafraichir }) {
+function QuestionEleve({ etat, onRepondre }) {
   const q = etat.question;
   const [choix, setChoix] = useState(null), [sur, setSur] = useState(null), [err, setErr] = useState(''), [envoi, setEnvoi] = useState(false);
   const cle = q.indice;
@@ -65,7 +65,7 @@ function QuestionEleve({ eleve, etat, rafraichir }) {
   const enregistre = q.ma_reponse && q.ma_reponse.choix === choix && q.ma_reponse.sur === sur;
   const envoyer = async () => {
     setErr(''); setEnvoi(true);
-    try { await rpcPublic('conf_repondre', { p_jeton: eleve.jeton, p_num: q.indice, p_choix: choix, p_sur: sur }); await rafraichir(); }
+    try { await onRepondre(q.indice, choix, sur); }
     catch (x) { setErr(x.message); } finally { setEnvoi(false); }
   };
   const ouverte = q.ouverte;
@@ -130,7 +130,7 @@ function EleveConference() {
         </div>
       ) : !etat.question ? (
         <div style={{ background: '#fff1e6', borderRadius: 14, padding: 18, color: ENCRE, fontWeight: 800, fontSize: 18 }}>Tu es dans la séance. En attente de la première question…</div>
-      ) : <QuestionEleve key={etat.question.indice} eleve={eleve} etat={etat} rafraichir={rafraichir} />}
+      ) : <QuestionEleve key={etat.question.indice} etat={etat} onRepondre={async (num, c, su) => { await rpcPublic('conf_repondre', { p_jeton: eleve.jeton, p_num: num, p_choix: c, p_sur: su }); await rafraichir(); }} />}
     </div>
   );
 }
@@ -160,7 +160,7 @@ function BarresReponses({ q, st }) {
   );
 }
 
-function BilanDoc({ bilan, retour, enseignant }) {
+function BilanDoc({ bilan, retour, enseignant, exemple }) {
   const A = analyserBilan(bilan);
   const [copie, setCopie] = useState(false);
   const copier = async () => { try { await navigator.clipboard.writeText(texteBilan(bilan, { enseignant })); setCopie(true); setTimeout(() => setCopie(false), 2500); } catch { /* presse-papiers refusé */ } };
@@ -176,6 +176,7 @@ function BilanDoc({ bilan, retour, enseignant }) {
         <button onClick={() => window.print()} style={btn()}><Pic n="print" t={20}/> Imprimer ou enregistrer en PDF</button>
         <button onClick={copier} style={btnClair}><Pic n="clipboard" t={20}/> {copie ? 'Texte copié' : 'Copier le texte (pour un courriel)'}</button>
       </div>
+      {exemple && <div className="no-print" style={{ background: '#fef3c7', color: '#78350f', borderRadius: 12, padding: '10px 14px', fontWeight: 700 }}>Exemple de bilan, calculé sur une classe fictive de 15 élèves : c'est ce que recevront les intervenants pour votre vraie classe.</div>}
       <article aria-label="Bilan de la classe" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
           <div style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5 }}>Energy@School · préparation de la conférence « L'énergie : c'est quoi ? »</div>
@@ -210,6 +211,112 @@ function BilanDoc({ bilan, retour, enseignant }) {
           </p>
         </section>
       </article>
+    </div>
+  );
+}
+
+
+// ─────────────────────────────── AIDE : guide, fiche élève, essai ───────────────────────────────
+
+function GuideExpress({ ouvert, onEssai }) {
+  const etapes = [
+    ['Essayer d\'abord', <>Le bouton « Essayer en 2 minutes » vous met à la place d'un élève, avec une classe fictive : rien n'est enregistré, et vous voyez à la fin un exemple de bilan.</>],
+    ['Lancer', <>Donnez le nom de la classe, puis « Lancer : afficher le code ». Le sondage compte 10 questions et dure environ 10 minutes. Les 2 questions supplémentaires sont facultatives : à utiliser seulement avec l'accord de l'intervenant.</>],
+    ['Projeter le code', <>Projetez cette page : le code s'affiche en grand. Les élèves ouvrent l'adresse indiquée sur leur téléphone ou un ordinateur et tapent le code, sans compte. Le bouton « Fiche pour les élèves » donne une feuille à projeter ou imprimer.</>],
+    ['Piloter', <>« Afficher la question 1 », laissez environ une minute, « Fermer les réponses », puis « Question suivante ». Les barres montrent la répartition, jamais les noms. <b>Ne donnez pas la bonne réponse</b> : elle reste dans le pli « Pour vous » (à ne pas projeter).</>],
+    ['Terminer', <>« Terminer et créer le bilan ». Avant, discutez à l'oral de ce que la classe voudrait demander aux intervenants et notez 1 à 3 questions. Le bilan s'ouvre : imprimez-le en PDF ou copiez le texte dans un courriel pour les intervenants.</>],
+  ];
+  return (
+    <details open={ouvert} className="no-print" style={{ ...cardStyle, padding: '0 18px', background: '#f8fafc' }}>
+      <summary style={{ cursor: 'pointer', padding: '12px 0', fontWeight: 800, color: ENCRE, fontSize: 16 }}><Pic n="book" t={20}/> Guide express : préparer une classe en 10 minutes</summary>
+      <ol style={{ margin: '0 0 14px', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {etapes.map(([titre, texte], i) => (
+          <li key={titre} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', lineHeight: 1.55, color: GRIS, fontSize: 15 }}>
+            <span aria-hidden="true" style={{ flex: 'none', width: 26, height: 26, borderRadius: '50%', background: ORANGE, color: '#fff', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+            <span><b style={{ color: ENCRE }}>{titre}.</b> {texte}{i === 0 && <> <button onClick={onEssai} style={{ ...btn(), padding: '4px 12px', fontSize: 14 }}>Essayer en 2 minutes</button></>}</span>
+          </li>))}
+      </ol>
+    </details>
+  );
+}
+
+// Feuille à projeter ou imprimer pour les élèves (le code peut être pré-rempli)
+function FicheEleve({ code, retour }) {
+  const adresse = urlEleves().replace(/^https?:\/\//, '');
+  const pas = [['1', 'Ouvre cette adresse', adresse], ['2', 'Tape le code de la séance', code || '______'], ['3', 'Choisis ta réponse', 'Une seule réponse par question. Tu peux la changer tant que la question est ouverte.'], ['4', 'Dis si tu es sûr·e', 'Réponds honnêtement : « pas sûr·e » est une information utile, pas une faute.']];
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button onClick={retour} style={btnClair}>← Retour</button>
+        <button onClick={() => window.print()} style={btn()}><Pic n="print" t={20}/> Imprimer ou enregistrer en PDF</button>
+      </div>
+      <article style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 16, padding: 28 }}>
+        <div style={{ color: ORANGE, fontWeight: 800 }}>Energy@School · avant la conférence</div>
+        <h2 style={{ margin: 0, fontSize: 'clamp(26px, 4vw, 38px)', color: ENCRE }}>10 questions pour te préparer à la conférence</h2>
+        <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5, color: GRIS }}>Pas de note, pas de nom : tu reçois juste un numéro. <b>On ne te donne pas les réponses :</b> elles seront données à la conférence. Garde les questions que tu te poses !</p>
+        <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {pas.map(([n, t, d]) => (
+            <li key={n} style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+              <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: '50%', background: ORANGE, color: '#fff', fontWeight: 800, fontSize: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{n}</span>
+              <div><div style={{ fontWeight: 800, fontSize: 22, color: ENCRE }}>{t}</div><div style={{ fontSize: n === '2' ? 44 : 20, fontWeight: n === '2' ? 800 : 700, letterSpacing: n === '2' ? '.12em' : 0, color: n === '2' || n === '1' ? ORANGE : GRIS }}>{d}</div></div>
+            </li>))}
+        </ol>
+      </article>
+    </div>
+  );
+}
+
+// Essai en 2 minutes : l'enseignant est l'élève 1 d'une classe fictive, rien n'est envoyé au serveur
+const ESSAI = [
+  { id: 'facture', autres: { rep: [1, 1, 9, 3], sur: [0, 1, 7, 1] } },
+  { id: 'pile-vide', autres: { rep: [6, 2, 1, 5], sur: [5, 1, 0, 2] } },
+  { id: 'densite', autres: { rep: [1, 6, 3, 4], sur: [0, 2, 1, 2] } },
+].map(e => ({ ...QUESTIONS.find(q => q.id === e.id), autres: e.autres }));
+const statsEssai = (e, vous) => {
+  const rep = [...e.autres.rep], sur = [...e.autres.sur];
+  if (vous) { rep[vous.choix] += 1; if (vous.sur) sur[vous.choix] += 1; }
+  return { n: rep.reduce((a, b) => a + b, 0), rep, sur };
+};
+
+function EssaiConference({ retour }) {
+  const [i, setI] = useState(0), [ouverte, setOuverte] = useState(true), [vous, setVous] = useState(ESSAI.map(() => null)), [bilan, setBilan] = useState(false);
+  const e = ESSAI[i], st = statsEssai(e, vous[i]), fin = i === ESSAI.length - 1;
+  const bilanFictif = { classe: 'Classe fictive (exemple)', nb_eleves: 15, cree_le: new Date().toISOString(), questions: ESSAI, stats: ESSAI.map((x, k) => statsEssai(x, vous[k])),
+    questions_classe: ["Exemple : pourquoi ne stocke-t-on pas plus d'électricité dans des batteries ?"] };
+  if (bilan) return <BilanDoc bilan={bilanFictif} retour={retour} enseignant="" exemple />;
+  const etatEleve = { nb_questions: ESSAI.length, question: { indice: i, enonce: e.enonce, choix: e.choix, ouverte, corrigee: false, ma_reponse: vous[i] } };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button onClick={retour} style={btnClair}>← Quitter l'essai</button>
+        <span style={{ color: GRIS, fontWeight: 700 }}>Essai en 2 minutes : vous êtes l'élève 1 d'une classe fictive de 15 élèves. Rien n'est enregistré.</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, alignItems: 'start' }}>
+        <section style={{ ...cardStyle, background: '#fff7ed', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontWeight: 800, color: ORANGE }}>Au tableau (ce que voit la classe)</div>
+          <div style={{ fontWeight: 800, color: GRIS }}>Code : <span style={{ color: ORANGE, letterSpacing: '.1em' }}>123 456</span> · {st.n} réponses sur 15</div>
+          <h3 style={{ margin: 0, fontSize: 20, color: ENCRE }}>{e.enonce}</h3>
+          {e.choix.map((c, k) => (
+            <div key={k} style={{ display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 30px', gap: 8, alignItems: 'center' }}>
+              <b style={{ color: ORANGE }}>{LETTRES[k]}</b>
+              <div style={{ position: 'relative', background: '#f1ebe3', borderRadius: 6, minHeight: 30, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', inset: 0, width: `${(st.rep[k] / st.n) * 100}%`, background: '#fed7aa', transition: 'width .4s' }} />
+                <span style={{ position: 'relative', padding: '4px 8px', fontWeight: 700, color: ENCRE, fontSize: 14.5 }}>{c}</span>
+              </div>
+              <b style={{ textAlign: 'right' }}>{st.rep[k]}</b>
+            </div>))}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button onClick={() => setOuverte(o => !o)} style={{ ...btnClair, padding: '8px 12px', fontSize: 14.5 }}>{ouverte ? 'Fermer les réponses' : 'Rouvrir les réponses'}</button>
+            {!fin ? <button onClick={() => { setI(i + 1); setOuverte(true); }} style={{ ...btn(), padding: '8px 14px', fontSize: 14.5 }}>Question suivante →</button>
+              : <button onClick={() => setBilan(true)} style={{ ...btn(), padding: '8px 14px', fontSize: 14.5 }}>Terminer : voir le bilan d'exemple</button>}
+          </div>
+          <details><summary style={{ cursor: 'pointer', fontWeight: 700, color: GRIS }}>Pour vous : réponse (à ne pas projeter)</summary><div style={{ marginTop: 6, color: ENCRE, lineHeight: 1.5 }}><b>Bonne réponse : {LETTRES[e.bonne]}.</b> {e.explication}</div></details>
+        </section>
+        <section style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontWeight: 800, color: ORANGE }}>Le téléphone de l'élève 1 (vous)</div>
+          <QuestionEleve key={i} etat={etatEleve} onRepondre={async (_, c, su) => setVous(v => v.map((x, k) => (k === i ? { choix: c, sur: su } : x)))} />
+        </section>
+      </div>
     </div>
   );
 }
@@ -265,7 +372,7 @@ function Lancement({ onLance }) {
   );
 }
 
-function Pilotage({ id, onTermine }) {
+function Pilotage({ id, onTermine, onFiche }) {
   const fonction = useCallback(() => rpc('conf_etat', { p_id: id }), [id]);
   const [etat, panne, rafraichir] = useSondage(fonction, 2000);
   const [err, setErr] = useState(''), [confirmeCorr, setConfirmeCorr] = useState(false), [fin, setFin] = useState(false), [qc, setQc] = useState(['', '', '']), [occupe, setOccupe] = useState(false);
@@ -285,7 +392,8 @@ function Pilotage({ id, onTermine }) {
           <div style={{ fontWeight: 800, color: GRIS }}>Les élèves vont sur {urlEleves().replace(/^https?:\/\//, '')} et tapent le code</div>
           <div style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: 'clamp(44px, 9vw, 84px)', letterSpacing: '.12em', color: ORANGE, lineHeight: 1.05 }}>{etat.code}</div>
         </div>
-        <div style={{ color: ENCRE, fontWeight: 800, fontSize: 20 }}>{etat.nb_eleves} élève{etat.nb_eleves > 1 ? 's' : ''} connecté{etat.nb_eleves > 1 ? 's' : ''}{panne && <span style={{ color: '#b45309', fontSize: 14 }}> · connexion instable</span>}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}><button className="no-print" onClick={() => onFiche(etat.code)} style={{ ...btnClair, padding: '8px 12px', fontSize: 14.5 }}><Pic n="print" t={18}/> Fiche pour les élèves</button>
+        <div style={{ color: ENCRE, fontWeight: 800, fontSize: 20 }}>{etat.nb_eleves} élève{etat.nb_eleves > 1 ? 's' : ''} connecté{etat.nb_eleves > 1 ? 's' : ''}{panne && <span style={{ color: '#b45309', fontSize: 14 }}> · connexion instable</span>}</div></div>
       </section>
 
       {!q ? (
@@ -367,6 +475,7 @@ function EnseignantConference({ session }) {
   const [id, setId] = useState(undefined);
   const [bilans, setBilans] = useState(null);
   const [vue, setVue] = useState(null);
+  const [aide, setAide] = useState(null);       // { page: 'essai' } ou { page: 'fiche', code }
   const [err, setErr] = useState('');
   const charger = useCallback(async () => {
     try { setId(await rpc('conf_en_cours')); } catch (e) { setErr(e.message); setId(null); }
@@ -377,6 +486,8 @@ function EnseignantConference({ session }) {
     if (!window.confirm(`Supprimer définitivement le bilan « ${b.classe} » ?`)) return;
     try { await rest(`conf_bilans?id=eq.${b.id}`, { method: 'DELETE' }); setBilans(l => l.filter(x => x.id !== b.id)); } catch (e) { setErr(e.message); }
   };
+  if (aide?.page === 'essai') return <EssaiConference retour={() => setAide(null)} />;
+  if (aide?.page === 'fiche') return <FicheEleve code={aide.code} retour={() => setAide(null)} />;
   if (vue) return <BilanDoc bilan={vue} retour={() => setVue(null)} enseignant={session.profil?.nom} />;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -385,9 +496,14 @@ function EnseignantConference({ session }) {
         La conférence introductrice est dense. Ce sondage de 10 minutes, à passer avant la journée, fait émerger les conceptions erronées et les vrais manques de la classe, pour que les élèves arrivent avec leurs questions et que les intervenants sachent à quoi s'en tenir.
         <b> Ne dévoilez pas la conférence et ne donnez pas les réponses :</b> aucune correction n'est affichée aux élèves, sauf si vous le décidez vous-même question par question.
       </section>
+      <GuideExpress ouvert={bilans !== null && !bilans.length && !id} onEssai={() => setAide({ page: 'essai' })} />
+      {!id && <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <button onClick={() => setAide({ page: 'essai' })} style={btn(ENCRE)}><Pic n="play" t={20}/> Essayer en 2 minutes (sans rien enregistrer)</button>
+        <button onClick={() => setAide({ page: 'fiche', code: '' })} style={btnClair}><Pic n="print" t={20}/> Fiche pour les élèves</button>
+      </div>}
       {err && <div role="alert" style={erreurStyle}>{err}</div>}
       {id === undefined ? <p style={{ color: GRIS }}>Chargement…</p>
-        : id ? <Pilotage id={id} onTermine={bid => { setId(null); charger().then(() => { if (bid) rest(`conf_bilans?id=eq.${bid}&select=id,classe,cree_le,nb_eleves,questions,stats,questions_classe`).then(r => r[0] && setVue(r[0])); }); }} />
+        : id ? <Pilotage id={id} onFiche={code => setAide({ page: 'fiche', code })} onTermine={bid => { setId(null); charger().then(() => { if (bid) rest(`conf_bilans?id=eq.${bid}&select=id,classe,cree_le,nb_eleves,questions,stats,questions_classe`).then(r => r[0] && setVue(r[0])); }); }} />
         : <Lancement onLance={setId} />}
       {!id && <ListeBilans bilans={bilans} ouvrir={setVue} supprimer={supprimer} />}
     </div>
