@@ -68,13 +68,13 @@ export function texteBilan(bilan, { enseignant = '' } = {}) {
   L.push('');
   L.push('CE QUE LA CLASSE PENSE À TORT (conceptions erronées, réponses fausses données avec assurance)');
   if (!A.conceptions.length) L.push('  Aucune conception erronée marquée.');
-  A.conceptions.forEach(a => L.push(`  - ${a.q.enonce}\n    ${pct(a.fausse.part)} de la classe répond « ${a.q.choix[a.fausse.indice]} » (dont ${pct(a.fausse.partSure)} sûrs) ; ${pct(a.pJuste)} de réponses justes.`));
+  A.conceptions.forEach(a => L.push(`  - Q${a.i + 1}. ${a.q.enonce}\n    ${pct(a.fausse.part)} de la classe répond « ${a.q.choix[a.fausse.indice]} » (dont ${pct(a.fausse.partSure)} sûrs) ; ${pct(a.pJuste)} de réponses justes.\n    Réponse attendue : ${a.q.choix[a.q.bonne]}`));
   L.push('');
   L.push('CE QUE LA CLASSE NE SAIT PAS (réponses dispersées ou incertaines)');
   if (!A.manques.length) L.push('  Aucun manque marqué.');
-  A.manques.forEach(a => L.push(`  - ${a.q.enonce}\n    ${pct(a.pJuste)} de réponses justes, ${pct(a.pPasSur)} d'élèves pas sûrs.`));
+  A.manques.forEach(a => L.push(`  - Q${a.i + 1}. ${a.q.enonce}\n    ${pct(a.pJuste)} de réponses justes, ${pct(a.pPasSur)} d'élèves pas sûrs.\n    Réponse attendue : ${a.q.choix[a.q.bonne]}`));
   L.push('');
-  L.push(`DÉJÀ ACQUIS : ${A.acquis.length ? A.acquis.map(a => a.q.theme || `question ${a.i + 1}`).join(' ; ') : 'aucune question ne dépasse 70 % de réponses justes.'}`);
+  L.push(`DÉJÀ ACQUIS : ${A.acquis.length ? A.acquis.map(a => `Q${a.i + 1} ${a.q.theme || ''}`.trim()).join(' ; ') : 'aucune question ne dépasse 70 % de réponses justes.'}`);
   if (bilan.questions_classe?.length) {
     L.push('');
     L.push('QUESTIONS QUE LA CLASSE SOUHAITE POSER');
