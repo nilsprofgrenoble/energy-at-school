@@ -209,4 +209,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* Préparer la conférence : sur téléphone, un élève qui vient taper un code n'a pas besoin du menu des ateliers */
 @media (max-width: 700px) { .es-nav-masque-mobile { display: none !important; } }
-@media print { .conf-detail { break-before: page; } }
+
+/* Bilan de conférence : feuilles A4 sans marges de navigateur (donc sans en-tête ni pied de page imprimés par le navigateur) */
+@page conf { size: A4 portrait; margin: 0; }
+@media print {
+  .conf-doc { page: conf; gap: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .conf-feuille { border: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 10mm 13mm !important; box-sizing: border-box; min-height: 296mm; break-after: page; page-break-after: always; }
+  .conf-feuille:last-child { break-after: auto; page-break-after: auto; }
+}

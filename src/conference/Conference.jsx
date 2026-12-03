@@ -160,15 +160,44 @@ function BarresReponses({ q, st }) {
   );
 }
 
+const MAIL_BILAN = 'nils.aronssohn@ac-grenoble.fr';
+// Barres compactes (une question dans une carte à deux colonnes) : le libellé est posé sur la barre
+function BarresCompactes({ q, st }) {
+  const n = st.n || 0;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      {q.choix.map((c, i) => {
+        const part = n ? st.rep[i] / n : 0, bonne = i === q.bonne;
+        return (
+          <div key={i} style={{ display: 'grid', gridTemplateColumns: '16px minmax(0, 1fr) 58px', gap: 5, alignItems: 'center', fontSize: 12 }}>
+            <b style={{ color: bonne ? '#15803d' : GRIS }}>{LETTRES[i]}</b>
+            <div style={{ position: 'relative', background: '#f4eee6', borderRadius: 4, minHeight: 20, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', inset: 0, width: `${part * 100}%`, background: bonne ? '#bbf7d0' : '#e2e8f0' }} />
+              {st.rep[i] > 0 && <div title="part de « sûrs »" style={{ position: 'absolute', left: 0, bottom: 0, height: 3, width: `${(st.sur[i] / n) * 100}%`, background: ENCRE }} />}
+              <span style={{ position: 'relative', padding: '1px 6px', lineHeight: 1.25, color: ENCRE, fontWeight: bonne ? 800 : 600 }}>{c}</span>
+            </div>
+            <span style={{ fontWeight: 800, color: ENCRE, textAlign: 'right' }}>{st.rep[i]} · {pct(part)}</span>
+          </div>);
+      })}
+    </div>
+  );
+}
 function BilanDoc({ bilan, retour, enseignant, exemple }) {
   const A = analyserBilan(bilan);
   const [copie, setCopie] = useState(false);
   const copier = async () => { try { await navigator.clipboard.writeText(texteBilan(bilan, { enseignant })); setCopie(true); setTimeout(() => setCopie(false), 2500); } catch { /* presse-papiers refusé */ } };
-  const bloc = (titre, couleur, fond, items, vide, rendu) => (
-    <section style={{ background: fond, borderRadius: 14, padding: '14px 16px', breakInside: 'avoid' }}>
-      <h3 style={{ margin: '0 0 8px', color: couleur, fontSize: 18 }}>{titre}</h3>
-      {items.length ? <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8, lineHeight: 1.45 }}>{items.map(rendu)}</ul> : <p style={{ margin: 0, color: GRIS }}>{vide}</p>}
+  const puce = (texte, fond, couleur) => <span style={{ background: fond, color: couleur, borderRadius: 999, padding: '1px 9px', fontWeight: 800, fontSize: 12, whiteSpace: 'nowrap' }}>{texte}</span>;
+  const bloc = (titre, sous, couleur, fond, items, vide, rendu) => (
+    <section style={{ background: fond, borderRadius: 12, padding: '9px 14px', breakInside: 'avoid', borderLeft: `6px solid ${couleur}` }}>
+      <h3 style={{ margin: 0, color: couleur, fontSize: 16 }}>{titre}</h3>
+      {items.length ? <ul style={{ margin: '5px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>{items.map(rendu)}</ul> : <p style={{ margin: '4px 0 0', color: GRIS, fontSize: 14 }}>{vide}</p>}
     </section>);
+  const lignes = A.analyses;
+  const pages = []; for (let k = 0; k < lignes.length; k += 6) pages.push(lignes.slice(k, k + 6));
+  const entete = <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottom: `3px solid ${ORANGE}`, paddingBottom: 8 }}>
+    <img src={`${import.meta.env.BASE_URL}energy-logo.png`} alt="Energy@School" style={{ height: 46, width: 'auto' }} />
+    <div style={{ textAlign: 'right', color: GRIS, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 }}>Préparation de la conférence<br />« L'énergie : c'est quoi ? »</div>
+  </div>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -176,40 +205,54 @@ function BilanDoc({ bilan, retour, enseignant, exemple }) {
         <button onClick={() => window.print()} style={btn()}><Pic n="print" t={20}/> Imprimer ou enregistrer en PDF</button>
         <button onClick={copier} style={btnClair}><Pic n="clipboard" t={20}/> {copie ? 'Texte copié' : 'Copier le texte (pour un courriel)'}</button>
       </div>
+      <div className="no-print" style={{ background: '#fff7ed', border: '2px solid #fed7aa', borderRadius: 12, padding: '10px 14px', color: '#7c2d12', lineHeight: 1.5 }}>
+        <b>Et ensuite ?</b> Envoyez ce bilan (le PDF ou le texte copié) à <b>{MAIL_BILAN}</b> : il le transmettra à l'intervenant de votre journée. Conseil : dans la fenêtre d'impression, décochez « En-têtes et pieds de page ».
+      </div>
       {exemple && <div className="no-print" style={{ background: '#fef3c7', color: '#78350f', borderRadius: 12, padding: '10px 14px', fontWeight: 700 }}>Exemple de bilan, calculé sur une classe fictive de 15 élèves : c'est ce que recevront les intervenants pour votre vraie classe.</div>}
-      <article aria-label="Bilan de la classe" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div>
-          <div style={{ color: ORANGE, fontWeight: 800, fontSize: 13.5 }}>Energy@School · préparation de la conférence « L'énergie : c'est quoi ? »</div>
-          <h2 style={{ margin: '4px 0', fontSize: 'clamp(22px, 3vw, 30px)', color: ENCRE }}>Bilan de la classe : {bilan.classe}</h2>
-          <div style={{ color: GRIS, fontWeight: 700 }}>{bilan.nb_eleves} élève{bilan.nb_eleves > 1 ? 's' : ''} · {dateFr(bilan.cree_le)}{enseignant ? ` · ${enseignant}` : ''}</div>
-          <p style={{ margin: '8px 0 0', color: GRIS, lineHeight: 1.5 }}>Sondage de {bilan.questions.length} questions passé avant la journée, sans correction donnée aux élèves. Après chaque réponse, l'élève a indiqué s'il était sûr de lui : une mauvaise réponse donnée avec assurance signale une conception erronée, des réponses dispersées avec des doutes signalent un manque de connaissances.</p>
-          {A.petitEffectif && <p style={{ margin: '8px 0 0', color: '#92400e', fontWeight: 700 }}>Effectif faible (moins de {EFFECTIF_MIN} élèves) : un élève pèse plus de 12 % ; classement indicatif.</p>}
-        </div>
-        {bloc('Ce que la classe pense à tort', '#b91c1c', '#fef2f2', A.conceptions, 'Aucune conception erronée marquée.', a => (
-          <li key={a.i}><b>{a.q.enonce}</b><br />{pct(a.fausse.part)} de la classe répond « {a.q.choix[a.fausse.indice]} » (dont {pct(a.fausse.partSure)} sûrs) ; {pct(a.pJuste)} de réponses justes.</li>))}
-        {bloc('Ce que la classe ne sait pas', '#b45309', '#fffbeb', A.manques, 'Aucun manque marqué.', a => (
-          <li key={a.i}><b>{a.q.enonce}</b><br />{pct(a.pJuste)} de réponses justes ; {pct(a.pPasSur)} d'élèves pas sûrs.</li>))}
-        {bloc('Déjà acquis', '#15803d', '#f0fdf4', A.acquis, 'Aucune question n\'atteint 70 % de réponses justes.', a => <li key={a.i}>{a.q.theme || `Question ${a.i + 1}`} : {a.q.enonce} ({pct(a.pJuste)})</li>)}
-        {bilan.questions_classe?.length > 0 && bloc('Questions que la classe souhaite poser', ORANGE, '#fff7ed', bilan.questions_classe, '', (t, i) => <li key={i}>{t}</li>)}
-        <section className="conf-detail">
-          <h3 style={{ margin: '0 0 8px', color: ENCRE, fontSize: 18 }}>Détail question par question</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {A.analyses.map(a => {
-              const cat = CATEGORIES[a.categorie];
-              return (
-                <div key={a.i} style={{ border: '1px solid #eadfd2', borderRadius: 12, padding: '10px 12px', breakInside: 'avoid' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start', marginBottom: 6 }}>
-                    <b style={{ color: ENCRE, lineHeight: 1.35 }}>{a.i + 1}. {a.q.enonce}</b>
-                    <span style={{ flexShrink: 0, background: cat.fond, color: cat.couleur, borderRadius: 999, padding: '2px 10px', fontWeight: 800, fontSize: 12.5 }}>{cat.nom}</span>
-                  </div>
-                  <BarresReponses q={a.q} st={bilan.stats[a.i]} />
-                </div>);
-            })}
+      <article aria-label="Bilan de la classe" className="conf-doc" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="conf-feuille" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 9 }}>
+          {entete}
+          <div>
+            <h2 style={{ margin: '2px 0 4px', fontSize: 'clamp(24px, 3.4vw, 32px)', color: ENCRE }}>Bilan de la classe : {bilan.classe}</h2>
+            <div style={{ color: GRIS, fontWeight: 700 }}>{bilan.nb_eleves} élève{bilan.nb_eleves > 1 ? 's' : ''} · {dateFr(bilan.cree_le)}{enseignant ? ` · ${enseignant}` : ''}</div>
+            <p style={{ margin: '6px 0 0', color: GRIS, lineHeight: 1.45, fontSize: 13.5 }}>{bilan.questions.length} questions passées avant la journée, <b>sans correction donnée aux élèves</b>. « Pense à tort » : une erreur choisie avec assurance par une part importante de la classe. « Ne sait pas » : réponses dispersées ou élèves qui disent ne pas être sûrs.</p>
+            {A.petitEffectif && <p style={{ margin: '6px 0 0', color: '#92400e', fontWeight: 700, fontSize: 14 }}>Effectif faible (moins de {EFFECTIF_MIN} élèves) : un élève pèse plus de 12 % ; classement indicatif.</p>}
           </div>
-          <p style={{ margin: '10px 0 0', fontSize: 12.5, color: GRIS, lineHeight: 1.5 }}>
-            Lecture : barre verte = bonne réponse ; trait sombre sous la barre = part des élèves « sûrs » parmi ceux qui ont choisi la réponse. Conception erronée : moins de la moitié de réponses justes et une même mauvaise réponse choisie par au moins 25 % de la classe, dont la moitié « sûrs ». Manque : moins de la moitié de réponses justes, ou au moins la moitié de la classe « pas sûre ». Acquis : au moins 70 % de réponses justes. Ces seuils sont des conventions ; « sûr » est une auto-évaluation. Réponses individuelles anonymes, jamais conservées.
-          </p>
-        </section>
+          {bloc('Ce que la classe pense à tort', '', '#b91c1c', '#fef2f2', A.conceptions, 'Aucune conception erronée marquée.', a => (
+            <li key={a.i}><div style={{ fontWeight: 800, color: ENCRE, lineHeight: 1.35, fontSize: 13.5 }}>{a.q.enonce}</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 2, fontSize: 12.5, color: ENCRE }}>
+                {puce(`${pct(a.fausse.part)} répondent`, '#fee2e2', '#991b1b')}<span>« {a.q.choix[a.fausse.indice]} »</span>{puce(`dont ${pct(a.fausse.partSure)} sûrs`, '#fff', '#991b1b')}<span style={{ color: GRIS }}>· {pct(a.pJuste)} de justes</span></div></li>))}
+          {bloc('Ce que la classe ne sait pas', '', '#b45309', '#fffbeb', A.manques, 'Aucun manque marqué.', a => (
+            <li key={a.i}><div style={{ fontWeight: 800, color: ENCRE, lineHeight: 1.35, fontSize: 13.5 }}>{a.q.enonce}</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 2, fontSize: 12.5 }}>{puce(`${pct(a.pJuste)} de justes`, '#fef3c7', '#92400e')}{puce(`${pct(a.pPasSur)} pas sûrs`, '#fff', '#92400e')}</div></li>))}
+          <section style={{ background: '#f0fdf4', borderRadius: 12, padding: '9px 14px', borderLeft: '6px solid #15803d', breakInside: 'avoid', fontSize: 13.5, color: ENCRE, lineHeight: 1.5 }}>
+            <b style={{ color: '#15803d', fontSize: 16 }}>Déjà acquis</b>{' '}
+            {A.acquis.length ? A.acquis.map((a, k) => <span key={a.i}>{k > 0 && ' · '}<b>{a.q.theme || `Question ${a.i + 1}`}</b> ({pct(a.pJuste)})</span>) : <span style={{ color: GRIS }}>aucune question n'atteint 70 % de réponses justes.</span>}
+          </section>
+          {bilan.questions_classe?.length > 0 && bloc('Questions que la classe souhaite poser aux intervenants', '', ORANGE, '#fff7ed', bilan.questions_classe, '', (q, i) => <li key={i} style={{ fontSize: 14, color: ENCRE, fontWeight: 700 }}>{i + 1}. {q}</li>)}
+          <div style={{ marginTop: 'auto', fontSize: 12, color: GRIS, borderTop: '1px solid #eadfd2', paddingTop: 6, lineHeight: 1.4 }}>À envoyer à {MAIL_BILAN}, qui le transmet à l'intervenant de la journée. Réponses individuelles anonymes, jamais conservées.</div>
+        </div>
+        {pages.map((lot, p) => (
+          <div key={p} className="conf-feuille conf-detail" style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {entete}
+            <h3 style={{ margin: 0, color: ENCRE, fontSize: 18 }}>Détail question par question{pages.length > 1 ? ` (${p + 1}/${pages.length})` : ''}</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10, alignContent: 'start' }}>
+              {lot.map(a => {
+                const cat = CATEGORIES[a.categorie];
+                return (
+                  <div key={a.i} style={{ border: '1px solid #eadfd2', borderRadius: 12, padding: '8px 10px', breakInside: 'avoid' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start', marginBottom: 5 }}>
+                      <b style={{ color: ENCRE, lineHeight: 1.3, fontSize: 13 }}>{a.i + 1}. {a.q.enonce}</b>
+                      <span style={{ flexShrink: 0, background: cat.fond, color: cat.couleur, borderRadius: 999, padding: '1px 8px', fontWeight: 800, fontSize: 11.5 }}>{cat.nom}</span>
+                    </div>
+                    <BarresCompactes q={a.q} st={bilan.stats[a.i]} />
+                  </div>);
+              })}
+            </div>
+            {p === pages.length - 1 && <p style={{ margin: 'auto 0 0', fontSize: 11.5, color: GRIS, lineHeight: 1.5 }}>
+              Lecture : barre verte = bonne réponse ; trait sombre sous la barre = part des élèves « sûrs » parmi ceux qui ont choisi la réponse. Conception erronée : moins de la moitié de réponses justes et une même mauvaise réponse choisie par au moins 25 % de la classe, dont la moitié « sûrs ». Manque : moins de la moitié de réponses justes, ou au moins la moitié de la classe « pas sûre ». Acquis : au moins 70 % de réponses justes. Ces seuils sont des conventions ; « sûr » est une auto-évaluation.
+            </p>}
+          </div>))}
       </article>
     </div>
   );
