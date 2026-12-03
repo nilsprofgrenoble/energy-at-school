@@ -70,6 +70,11 @@ export function PageAPropos() {
           un pseudo choisi dans une liste. Aucun nom, aucune adresse. Votre avancement est gardé sur votre appareil, et sur un
           serveur (Supabase) si vous avez un compte, pour le retrouver ailleurs. Pas de publicité, pas de suivi par des services extérieurs.
         </p>
+        <p style={texte}>
+          Le sondage « Préparer la conférence » se passe sans compte : l'élève reçoit un simple numéro (« Élève 7 »), sans nom ni pseudo.
+          Ses réponses sont effacées dès que le professeur termine la séance ; il ne reste qu'un bilan fait de totaux par question,
+          anonyme, destiné aux intervenants.
+        </p>
       </Bloc>
 
       <Bloc icone="📜" titre="Licence et autres simulations">
