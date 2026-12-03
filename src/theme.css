@@ -198,3 +198,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .es-schema-aide { display: none; font-size: 12px; color: #475569; text-align: center; margin-top: 2px; }
 @media (max-width: 600px) { .es-schema-aide { display: block; } }
 @media (prefers-reduced-motion: reduce) { .vient-d-apparaitre { animation: none !important; } }
+
+/* Préparer la conférence : sur téléphone, un élève qui vient taper un code n'a pas besoin du menu des ateliers */
+@media (max-width: 700px) { .es-nav-masque-mobile { display: none !important; } }
+@media print { .conf-detail { break-before: page; } }
