@@ -97,27 +97,31 @@ export default function App() {
   return (
     <div style={{ minHeight: '100vh', background: '#fffaf3', display: 'flex', flexDirection: 'column', fontFamily: "'Nunito', 'Segoe UI', system-ui, sans-serif" }}>
       <PictosSprite />
-      <header className="no-print" style={{ background: 'white', borderBottom: '1px solid #eadfd2', padding: '10px 20px 12px' }}>
-        <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <button onClick={() => aller('presentation')} aria-label="Energy@School, retour à la présentation"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-              <img src={`${import.meta.env.BASE_URL}energy-logo.png`} alt="Energy@School" width="174" height="72" style={{ height: 72, width: 'auto', display: 'block' }} />
-              <span style={{ fontSize: 13, color: '#3d4d63', fontWeight: 600, maxWidth: 360, lineHeight: 1.35 }}>Dispositif CEA et Grenoble INP – Ense³, UGA · simulations pour préparer la journée et y revenir ensuite</span>
-            </button>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <a href="https://paillasse-virtuelle.fr/" target="_blank" rel="noopener noreferrer" title="Toutes les simulations de chimie et de physique" className="es-util es-util-logo">
-                <img src={`${import.meta.env.BASE_URL}paillasse-logo.png`} alt="Paillasse virtuelle" height="28" style={{ height: 28, width: 'auto' }} />
-              </a>
-              <BoutonCompte aller={aller} />
-              {nbFiches > 0 && slug !== 'mes-fiches' && <button onClick={() => aller('mes-fiches')} className="es-util" title="Mes fiches de révision"><Emo e="📚"/> Mes fiches</button>}
-              {slug === 'presentation' && <button onClick={partager} className="es-util">{copie ? <><Emo e="✅"/> Lien copié</> : <><Emo e="🔗"/> Partager</>}</button>}
-            </div>
+      <header className="no-print es-entete">
+        <div className="es-entete-haut">
+          <button onClick={() => aller('presentation')} aria-label="Energy@School, retour à la présentation" className="es-marque">
+            <img src={`${import.meta.env.BASE_URL}energy-logo.png`} alt="Energy@School" width="174" height="72" style={{ height: 64, width: 'auto', display: 'block' }} />
+            <span className="es-marque-texte">Dispositif CEA et Grenoble INP – Ense³, UGA · simulations pour préparer la journée et y revenir ensuite</span>
+          </button>
+          <div className="es-utils">
+            <button onClick={() => aller('a-propos')} className="es-util" aria-current={slug === 'a-propos' ? 'page' : undefined}><Emo e="ℹ️"/> À propos</button>
+            <a href="https://paillasse-virtuelle.fr/" target="_blank" rel="noopener noreferrer" title="Toutes les simulations de chimie et de physique" className="es-util es-util-logo">
+              <img src={`${import.meta.env.BASE_URL}paillasse-logo.png`} alt="Paillasse virtuelle" height="28" style={{ height: 28, width: 'auto' }} />
+            </a>
+            {nbFiches > 0 && slug !== 'mes-fiches' && <button onClick={() => aller('mes-fiches')} className="es-util" title="Mes fiches de révision"><Emo e="📚"/> Mes fiches</button>}
+            {slug === 'presentation' && <button onClick={partager} className="es-util">{copie ? <><Emo e="✅"/> Lien copié</> : <><Emo e="🔗"/> Partager</>}</button>}
+            <BoutonCompte aller={aller} />
           </div>
-          <nav aria-label="Ateliers" className={`es-nav${modeEleveConf ? ' es-nav-masque-mobile' : ''}`}>
-            {onglet(PAGES[0])}
-            {onglet(PAGES.find(p => p.slug === 'conference'))}
-            {onglet(PAGES.find(p => p.slug === 'a-propos'))}
+        </div>
+        <div className={`es-nav-bande${modeEleveConf ? ' es-nav-masque-mobile' : ''}`}>
+          <nav aria-label="Ateliers" className="es-nav">
+            <div className="es-groupe">
+              <span className="es-groupe-titre">Avant la journée</span>
+              <div className="es-groupe-liste">
+                {onglet(PAGES[0])}
+                {onglet(PAGES.find(p => p.slug === 'conference'))}
+              </div>
+            </div>
             {GROUPES.map(g => (
               <div key={g} className="es-groupe">
                 <span className="es-groupe-titre">{g}</span>
