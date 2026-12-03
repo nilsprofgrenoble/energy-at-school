@@ -4,7 +4,8 @@
 //  → questions qualitatives, sans calcul, qui ne reprennent ni les exemples ni les chiffres des diapositives ;
 //  → aucune correction montrée aux élèves par défaut (l'enseignant peut l'afficher, voir Conference.jsx) ;
 //  → `bonne` : indice (à partir de 0) de la bonne réponse, répartie sur les quatre positions ; `cible` : ce que la question révèle (pour l'enseignant).
-//  Les deux dernières (RESERVE) touchent aux « effets de surprise » de la conférence : à valider par l'intervenante avant usage.
+//  Douze questions (décision de Nils, 03/12/2026) : les deux dernières (véhicule électrique, puissance humaine) touchent à des effets de surprise de la conférence ;
+//  comme aucune réponse n'est donnée aux élèves, elles restent dans le sondage.
 // ════════════════════════════════════════════════════════════════════════════
 
 export const QUESTIONS = [
@@ -88,10 +89,6 @@ export const QUESTIONS = [
     bonne: 2,
     explication: "Environ 86 % de l'énergie primaire mondiale en 2024 (pétrole, gaz, charbon), selon l'Energy Institute (Statistical Review of World Energy 2025).",
   },
-];
-
-// Questions de réserve : à ne poser qu'avec l'accord de l'intervenante (elles recoupent des effets de surprise de la conférence)
-export const RESERVE = [
   {
     id: 'vehicule-electrique', theme: 'Histoire',
     cible: "Le véhicule électrique serait une invention récente.",

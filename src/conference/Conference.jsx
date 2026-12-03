@@ -2,11 +2,11 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSession, estProf, rpc, rpcPublic, rest } from '../serveur';
 import { Pic } from '../Pictos';
 import { cardStyle } from '../commun';
-import { QUESTIONS, RESERVE, pourServeur } from './questions';
+import { QUESTIONS, pourServeur } from './questions';
 import { analyserBilan, CATEGORIES, pct, dateFr, texteBilan, EFFECTIF_MIN } from './analyse';
 
 // ════════════════════════════════════════════════════════════════════════════
-//  PRÉPARER LA CONFÉRENCE : sondage de 10 questions, sans correction, avant la journée Energy@School.
+//  PRÉPARER LA CONFÉRENCE : sondage de 12 questions, sans correction, avant la journée Energy@School.
 //  Élèves : code à 6 chiffres, sans compte. Enseignant : compte Energy@School. Serveur : supabase/57-conference-sondage.sql (simulations-chimie).
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -221,14 +221,14 @@ function BilanDoc({ bilan, retour, enseignant, exemple }) {
 function GuideExpress({ ouvert, onEssai }) {
   const etapes = [
     ['Essayer d\'abord', <>Le bouton « Essayer en 2 minutes » vous met à la place d'un élève, avec une classe fictive : rien n'est enregistré, et vous voyez à la fin un exemple de bilan.</>],
-    ['Lancer', <>Donnez le nom de la classe, puis « Lancer : afficher le code ». Le sondage compte 10 questions et dure environ 10 minutes. Les 2 questions supplémentaires sont facultatives : à utiliser seulement avec l'accord de l'intervenant.</>],
+    ['Lancer', <>Donnez le nom de la classe, puis « Lancer : afficher le code ». Le sondage compte 12 questions et dure environ 10 à 15 minutes.</>],
     ['Projeter le code', <>Projetez cette page : le code s'affiche en grand. Les élèves ouvrent l'adresse indiquée sur leur téléphone ou un ordinateur et tapent le code, sans compte. Le bouton « Fiche pour les élèves » donne une feuille à projeter ou imprimer.</>],
     ['Piloter', <>« Afficher la question 1 », laissez environ une minute, « Fermer les réponses », puis « Question suivante ». Les barres montrent la répartition, jamais les noms. <b>Ne donnez pas la bonne réponse</b> : elle reste dans le pli « Pour vous » (à ne pas projeter).</>],
     ['Terminer', <>« Terminer et créer le bilan ». Avant, discutez à l'oral de ce que la classe voudrait demander aux intervenants et notez 1 à 3 questions. Le bilan s'ouvre : imprimez-le en PDF ou copiez le texte dans un courriel pour les intervenants.</>],
   ];
   return (
     <details open={ouvert} className="no-print" style={{ ...cardStyle, padding: '0 18px', background: '#f8fafc' }}>
-      <summary style={{ cursor: 'pointer', padding: '12px 0', fontWeight: 800, color: ENCRE, fontSize: 16 }}><Pic n="book" t={20}/> Guide express : préparer une classe en 10 minutes</summary>
+      <summary style={{ cursor: 'pointer', padding: '12px 0', fontWeight: 800, color: ENCRE, fontSize: 16 }}><Pic n="book" t={20}/> Guide express : préparer une classe en 15 minutes</summary>
       <ol style={{ margin: '0 0 14px', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {etapes.map(([titre, texte], i) => (
           <li key={titre} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', lineHeight: 1.55, color: GRIS, fontSize: 15 }}>
@@ -252,7 +252,7 @@ function FicheEleve({ code, retour }) {
       </div>
       <article style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 16, padding: 28 }}>
         <div style={{ color: ORANGE, fontWeight: 800 }}>Energy@School · avant la conférence</div>
-        <h2 style={{ margin: 0, fontSize: 'clamp(26px, 4vw, 38px)', color: ENCRE }}>10 questions pour te préparer à la conférence</h2>
+        <h2 style={{ margin: 0, fontSize: 'clamp(26px, 4vw, 38px)', color: ENCRE }}>12 questions pour te préparer à la conférence</h2>
         <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5, color: GRIS }}>Pas de note, pas de nom : tu reçois juste un numéro. <b>On ne te donne pas les réponses :</b> elles seront données à la conférence. Garde les questions que tu te poses !</p>
         <ol style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
           {pas.map(([n, t, d]) => (
@@ -342,29 +342,25 @@ function ListeBilans({ bilans, ouvrir, supprimer }) {
 }
 
 function Lancement({ onLance }) {
-  const [classe, setClasse] = useState(''), [reserve, setReserve] = useState(false), [err, setErr] = useState(''), [attente, setAttente] = useState(false);
+  const [classe, setClasse] = useState(''), [err, setErr] = useState(''), [attente, setAttente] = useState(false);
   const lancer = async e => {
     e.preventDefault(); setErr(''); setAttente(true);
-    try { const r = await rpc('conf_creer', { p_classe: classe, p_questions: pourServeur(reserve ? [...QUESTIONS, ...RESERVE] : QUESTIONS) }); onLance(r.id); }
+    try { const r = await rpc('conf_creer', { p_classe: classe, p_questions: pourServeur(QUESTIONS) }); onLance(r.id); }
     catch (x) { setErr(x.message); } finally { setAttente(false); }
   };
   return (
     <form onSubmit={lancer} style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h3 style={{ margin: 0, color: ENCRE }}>Lancer la préparation avec votre classe (10 minutes)</h3>
+      <h3 style={{ margin: 0, color: ENCRE }}>Lancer la préparation avec votre classe (10 à 15 minutes)</h3>
       <label style={{ fontWeight: 700, color: ENCRE }}>Nom de la classe
         <input value={classe} onChange={e => setClasse(e.target.value)} maxLength={60} placeholder="ex. 1re spé physique-chimie, lycée Argouges" required
           style={{ display: 'block', marginTop: 6, width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: '2px solid #eadfd2', fontSize: 16 }} />
-      </label>
-      <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', color: GRIS, lineHeight: 1.45 }}>
-        <input type="checkbox" checked={reserve} onChange={e => setReserve(e.target.checked)} style={{ marginTop: 4 }} />
-        <span>Ajouter 2 questions supplémentaires (histoire du véhicule électrique, puissance humaine). À utiliser seulement si l'intervenant de la journée est d'accord : elles recoupent des effets de surprise de la conférence.</span>
       </label>
       {err && <div role="alert" style={erreurStyle}>{err}</div>}
       <div><button type="submit" disabled={attente || !classe.trim()} style={{ ...btn(), opacity: attente || !classe.trim() ? .5 : 1 }}>Lancer : afficher le code</button></div>
       <details>
         <summary style={{ cursor: 'pointer', fontWeight: 700, color: ORANGE }}>Voir les questions et ce qu'elles cherchent à révéler (pour vous, à ne pas projeter)</summary>
         <ol style={{ margin: '10px 0 0', paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 10, lineHeight: 1.45 }}>
-          {[...QUESTIONS, ...(reserve ? RESERVE : [])].map(q => (
+          {QUESTIONS.map(q => (
             <li key={q.id}><b>{q.enonce}</b><br /><span style={{ color: GRIS }}>Réponse : {q.choix[q.bonne]}. Révèle : {q.cible}</span></li>))}
         </ol>
       </details>
@@ -493,7 +489,7 @@ function EnseignantConference({ session }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <section className="no-print" style={{ ...cardStyle, background: '#fff7ed', lineHeight: 1.55, color: ENCRE }}>
         <h3 style={{ margin: '0 0 6px' }}>L'enjeu : faire émerger des questions, pas les résoudre</h3>
-        La conférence introductrice est dense. Ce sondage de 10 minutes, à passer avant la journée, fait émerger les conceptions erronées et les vrais manques de la classe, pour que les élèves arrivent avec leurs questions et que les intervenants sachent à quoi s'en tenir.
+        La conférence introductrice est dense. Ce sondage de 10 à 15 minutes, à passer avant la journée, fait émerger les conceptions erronées et les vrais manques de la classe, pour que les élèves arrivent avec leurs questions et que les intervenants sachent à quoi s'en tenir.
         <b> Ne dévoilez pas la conférence et ne donnez pas les réponses :</b> aucune correction n'est affichée aux élèves, sauf si vous le décidez vous-même question par question.
       </section>
       <GuideExpress ouvert={bilans !== null && !bilans.length && !id} onEssai={() => setAide({ page: 'essai' })} />
@@ -520,7 +516,7 @@ export function PageConference() {
       {prof ? <EnseignantConference session={session} /> : (
         <>
           <section style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p style={{ margin: 0, color: GRIS, lineHeight: 1.55, fontSize: 16 }}>Avant la journée Energy@School, ton professeur te propose 10 petites questions sur l'énergie. <b>Il n'y a pas de note, et on ne te donnera pas les réponses :</b> elles seront données à la conférence. Réponds avec ce que tu penses, et dis honnêtement quand tu n'es pas sûr·e.</p>
+            <p style={{ margin: 0, color: GRIS, lineHeight: 1.55, fontSize: 16 }}>Avant la journée Energy@School, ton professeur te propose 12 petites questions sur l'énergie. <b>Il n'y a pas de note, et on ne te donnera pas les réponses :</b> elles seront données à la conférence. Réponds avec ce que tu penses, et dis honnêtement quand tu n'es pas sûr·e.</p>
             <EleveConference />
           </section>
           <section className="no-print" style={{ ...cardStyle, background: '#f8fafc', color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>
