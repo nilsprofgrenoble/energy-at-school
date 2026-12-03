@@ -9,11 +9,12 @@ import { SimulationHydrogene } from "./ateliers/Hydrogene";
 import { BoutonCompte, PageProfil, PageSuivi } from "./Compte";
 import { PageAPropos } from "./APropos";
 import { PageClassement } from "./Classement";
+import { PageConference } from "./conference/Conference";
 import { PageMesFiches } from "./fiches/Fiche";
 import { ATELIERS, nbFichesDebloquees } from "./fiches/regles";
 import { aFiche } from "./fiches/contenu";
 import { useSuivi } from "./avancement";
-import { restaurer } from "./serveur";
+import { restaurer, useSession, estProf } from "./serveur";
 import { synchroniser } from "./avancement";
 import { Emo, Pic, PictosSprite } from './Pictos';
 import { Calculatrice } from './Calculatrice';
@@ -27,6 +28,7 @@ import { SignalerProbleme } from './SignalerProbleme';
 
 const PAGES = [
   { slug: 'presentation', nom: 'Présentation', groupe: null, icone: '🧭', couleur: '#ea580c', composant: EnergyAccueil },
+  { slug: 'conference', nom: 'Préparer la conférence', groupe: null, icone: '📋', couleur: '#ea580c', composant: PageConference, description: "Avant la journée Energy@School : un sondage de 10 minutes, sans correction, pour faire émerger les questions et les idées fausses de la classe avant la conférence introductive." },
   { slug: 'production-1', nom: 'Turbine Pelton', groupe: 'Produire', icone: '🌀', couleur: '#0284c7', composant: SimulationProduction1 },
   { slug: 'production-2', nom: 'Banc Pelton', groupe: 'Produire', icone: '⚙️', couleur: '#7c3aed', composant: SimulationProduction2 },
   { slug: 'production-3', nom: "Au fil de l'eau", groupe: 'Produire', icone: '🏞️', couleur: '#0891b2', composant: SimulationProduction3 },
@@ -52,6 +54,8 @@ export default function App() {
   const [slug, setSlug] = useState(lirePage);
   const [copie, setCopie] = useState(false);
   const suivi = useSuivi();
+  const sessionSite = useSession();
+  const modeEleveConf = slug === 'conference' && !estProf(sessionSite);   // un élève sur téléphone arrive pour taper un code : pas de menu qui occupe l'écran
   const nbFiches = nbFichesDebloquees(ATELIERS.filter(a => aFiche(a.page)).map(a => a.page), suivi);
   const page = PAGES.find(p => p.slug === slug);
   const Composant = page.composant;
@@ -110,8 +114,9 @@ export default function App() {
               {slug === 'presentation' && <button onClick={partager} className="es-util">{copie ? <><Emo e="✅"/> Lien copié</> : <><Emo e="🔗"/> Partager</>}</button>}
             </div>
           </div>
-          <nav aria-label="Ateliers" className="es-nav">
+          <nav aria-label="Ateliers" className={`es-nav${modeEleveConf ? ' es-nav-masque-mobile' : ''}`}>
             {onglet(PAGES[0])}
+            {onglet(PAGES.find(p => p.slug === 'conference'))}
             {onglet(PAGES.find(p => p.slug === 'a-propos'))}
             {GROUPES.map(g => (
               <div key={g} className="es-groupe">
@@ -141,8 +146,8 @@ export default function App() {
         {' '}·{' '}
         <a href="?atelier=a-propos" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); aller('a-propos'); }} style={{ color: 'inherit', fontWeight: 700 }}>À propos</a>
       </footer>
-      <SignalerProbleme slug={slug} titre={page.nom} />
-      <Calculatrice visible={!page.compte && slug !== 'presentation' && slug !== 'a-propos' && slug !== 'classement' && slug !== 'mes-fiches'} />
+      {slug !== 'conference' && <SignalerProbleme slug={slug} titre={page.nom} />}
+      <Calculatrice visible={!page.compte && slug !== 'presentation' && slug !== 'a-propos' && slug !== 'classement' && slug !== 'mes-fiches' && slug !== 'conference'} />
     </div>
   );
 }
