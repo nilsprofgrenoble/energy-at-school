@@ -223,7 +223,7 @@ function GuideExpress({ ouvert, onEssai }) {
     ['Essayer d\'abord', <>Le bouton « Essayer en 2 minutes » vous met à la place d'un élève, avec une classe fictive : rien n'est enregistré, et vous voyez à la fin un exemple de bilan.</>],
     ['Lancer', <>Donnez le nom de la classe, puis « Lancer : afficher le code ». Le sondage compte 12 questions et dure environ 10 à 15 minutes.</>],
     ['Projeter le code', <>Projetez cette page : le code s'affiche en grand. Les élèves ouvrent l'adresse indiquée sur leur téléphone ou un ordinateur et tapent le code, sans compte. Le bouton « Fiche pour les élèves » donne une feuille à projeter ou imprimer.</>],
-    ['Piloter', <>« Afficher la question 1 », laissez environ une minute, « Fermer les réponses », puis « Question suivante ». Les barres montrent la répartition, jamais les noms. <b>Ne donnez pas la bonne réponse</b> : elle reste dans le pli « Pour vous » (à ne pas projeter).</>],
+    ['Piloter', <>« Afficher la question 1 », laissez environ une minute, « Fermer les réponses », puis « Question suivante ». Les barres n'apparaissent qu'à la fermeture (pour ne pas influencer les élèves pendant le vote) et montrent la répartition, jamais les noms. <b>Ne donnez pas la bonne réponse</b> : elle reste dans le pli « Pour vous » (à ne pas projeter).</>],
     ['Terminer', <>« Terminer et créer le bilan ». Avant, discutez à l'oral de ce que la classe voudrait demander aux intervenants et notez 1 à 3 questions. Le bilan s'ouvre : imprimez-le en PDF ou copiez le texte dans un courriel pour les intervenants.</>],
   ];
   return (
@@ -300,11 +300,12 @@ function EssaiConference({ retour }) {
             <div key={k} style={{ display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 30px', gap: 8, alignItems: 'center' }}>
               <b style={{ color: ORANGE }}>{LETTRES[k]}</b>
               <div style={{ position: 'relative', background: '#f1ebe3', borderRadius: 6, minHeight: 30, display: 'flex', alignItems: 'center', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', inset: 0, width: `${(st.rep[k] / st.n) * 100}%`, background: '#fed7aa', transition: 'width .4s' }} />
+                <div style={{ position: 'absolute', inset: 0, width: `${ouverte ? 0 : (st.rep[k] / st.n) * 100}%`, background: '#fed7aa', transition: 'width .4s' }} />
                 <span style={{ position: 'relative', padding: '4px 8px', fontWeight: 700, color: ENCRE, fontSize: 14.5 }}>{c}</span>
               </div>
-              <b style={{ textAlign: 'right' }}>{st.rep[k]}</b>
+              <b style={{ textAlign: 'right' }}>{ouverte ? '' : st.rep[k]}</b>
             </div>))}
+          {ouverte && <div style={{ color: GRIS, fontSize: 13.5 }}>Les résultats s'affichent quand vous fermez les réponses : pendant le vote, ils influenceraient les élèves.</div>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button onClick={() => setOuverte(o => !o)} style={{ ...btnClair, padding: '8px 12px', fontSize: 14.5 }}>{ouverte ? 'Fermer les réponses' : 'Rouvrir les réponses'}</button>
             {!fin ? <button onClick={() => { setI(i + 1); setOuverte(true); }} style={{ ...btn(), padding: '8px 14px', fontSize: 14.5 }}>Question suivante →</button>
@@ -406,7 +407,7 @@ function Pilotage({ id, onTermine, onFiche }) {
           <h2 style={{ margin: 0, fontSize: 'clamp(22px, 3.6vw, 32px)', lineHeight: 1.3, color: ENCRE }}>{q.enonce}</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {q.choix.map((ch, i) => {
-              const part = st.n ? st.rep[i] / st.n : 0, bonne = corrigee && i === q.bonne;
+              const part = !etat.ouverte && st.n ? st.rep[i] / st.n : 0, bonne = corrigee && i === q.bonne;     // pas de barres pendant le vote : elles influenceraient les autres élèves
               return (
                 <div key={i} style={{ display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) 64px', gap: 10, alignItems: 'center' }}>
                   <b style={{ fontSize: 22, color: bonne ? '#15803d' : ORANGE }}>{LETTRES[i]}</b>
@@ -414,10 +415,11 @@ function Pilotage({ id, onTermine, onFiche }) {
                     <div style={{ position: 'absolute', inset: 0, width: `${part * 100}%`, background: bonne ? '#bbf7d0' : '#fed7aa', transition: 'width .4s' }} />
                     <span style={{ position: 'relative', padding: '6px 10px', fontSize: 'clamp(15px, 2.2vw, 19px)', fontWeight: 700, color: ENCRE, lineHeight: 1.3 }}>{ch}</span>
                   </div>
-                  <span style={{ fontWeight: 800, fontSize: 20, textAlign: 'right', color: ENCRE }}>{st.rep[i]}</span>
+                  <span style={{ fontWeight: 800, fontSize: 20, textAlign: 'right', color: ENCRE }}>{etat.ouverte ? '' : st.rep[i]}</span>
                 </div>);
             })}
           </div>
+          {etat.ouverte && <div style={{ color: GRIS, fontSize: 14.5 }}>Les résultats s'affichent quand vous fermez les réponses : voir ce que les autres ont répondu pendant le vote influencerait les élèves.</div>}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button disabled={occupe || c === 0} onClick={() => piloter(c - 1, false)} style={{ ...btnClair, opacity: c === 0 ? .4 : 1 }}>← Précédente</button>
             <button disabled={occupe} onClick={() => piloter(c, !etat.ouverte)} style={btnClair}>{etat.ouverte ? <><Pic n="pause" t={18}/> Fermer les réponses</> : <><Pic n="play" t={18}/> Rouvrir les réponses</>}</button>
