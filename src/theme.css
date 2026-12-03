@@ -174,11 +174,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .es-util-logo img { opacity: .9; }
 .es-compte { color: var(--es-orange-fonce); border: 1.5px solid var(--es-orange); padding: 5px 12px; }
 .es-compte:hover { background: var(--es-orange-clair); color: var(--es-orange-fonce); }
-.es-nav { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 22px; margin: 4px -20px -12px; padding: 12px 20px 14px; background: #fff4e6; border-top: 1px solid var(--es-bord); }
+.es-entete { background: #fff; }
+.es-entete-haut { max-width: 1400px; margin: 0 auto; padding: 8px 20px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.es-marque { background: none; border: none; cursor: pointer; text-align: left; padding: 0; display: flex; align-items: center; gap: 16px; }
+.es-marque-texte { font-size: 13px; color: var(--es-encre-2); font-weight: 600; max-width: 400px; line-height: 1.35; padding-left: 16px; border-left: 2px solid var(--es-orange-clair); }
+.es-utils { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.es-util[aria-current="page"] { color: var(--es-orange-fonce); background: var(--es-orange-clair); }
+/* Bandeau du menu : le fond occupe toute la largeur de l'écran, le contenu reste aligné sur la page */
+.es-nav-bande { background: #fff4e6; border-top: 1px solid var(--es-bord); border-bottom: 1px solid var(--es-bord); }
+.es-nav { max-width: 1400px; margin: 0 auto; padding: 10px 20px 12px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
 .es-groupe { display: flex; flex-direction: column; gap: 4px; }
 .es-groupe-titre { font: 800 11px 'Nunito', sans-serif; color: var(--es-orange-fonce); text-transform: uppercase; letter-spacing: .08em; }
 .es-groupe-liste { display: flex; flex-wrap: wrap; gap: 6px; }
-.es-onglet { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1.5px solid #e6d3bd; border-left: 5px solid var(--c); border-radius: 8px; background: #fff; color: var(--es-encre); font: 800 15px 'Nunito', sans-serif; cursor: pointer; white-space: nowrap; }
+.es-onglet { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1.5px solid #e6d3bd; border-left: 5px solid var(--c); border-radius: 8px; background: #fff; color: var(--es-encre); font: 800 14.5px 'Nunito', sans-serif; cursor: pointer; white-space: nowrap; }
 .es-onglet .ic { color: var(--c); }
 .es-onglet:hover { border-color: var(--c); }
 .es-actif { background: var(--c); border-color: var(--c); color: #fff; }
@@ -187,8 +195,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .es-nav { flex-direction: column; align-items: stretch; gap: 12px; }
   .es-groupe-liste { display: grid; grid-template-columns: 1fr 1fr; }
   .es-groupe-liste .es-onglet { white-space: normal; }
-  .es-nav > .es-onglet { width: 100%; }
 }
+@media (max-width: 760px) { .es-marque-texte { display: none; } }
 
 /* ── Schémas des ateliers : plafonnés sur ordinateur ; sur téléphone, assez larges pour que les textes restent lisibles (défilement dans le cadre) ── */
 .es-schema-cadre { overflow-x: auto; max-width: 100%; }
