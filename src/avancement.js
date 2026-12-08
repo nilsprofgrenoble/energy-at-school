@@ -2,7 +2,7 @@
 //  AVANCEMENT ET NIVEAUX D'ENERGY@SCHOOL
 //  • Chaque parcours guidé a une clé (celle de son état dans le navigateur, « es1-… »).
 //  • Un parcours est TERMINÉ quand l'élève a atteint sa dernière étape. L'ordre n'a aucune importance.
-//  • Le niveau ne dépend que du NOMBRE de parcours terminés et de défis relevés, jamais de l'ordre ni d'un classement.
+//  • Le niveau ne dépend que du NOMBRE de parcours terminés et de défis relevés, jamais de l'ordre.
 //  • Connecté, l'avancement est aussi enregistré sur le serveur (table energy_progres) et suit l'élève d'un appareil à l'autre.
 //    Sans compte, tout continue de fonctionner : seul l'enregistrement sur le serveur est absent.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -94,7 +94,7 @@ async function envoyer() {
 }
 // Un défi relevé s'enregistre comme un parcours terminé (2 étapes, dernière atteinte)
 export const signalerDefi = cle => signaler(cle, 1, 2, 1);
-// Entrée en mode Défi : le serveur note l'heure d'ouverture (un défi réussi trop vite après ne compte pas au classement public)
+// Entrée en mode Défi : le serveur note l'heure d'ouverture (un défi réussi trop vite après ne compte pas au classement de classe)
 export const ouvrirDefi = cle => signaler(cle, 0, 2, 0);
 // Appelé par les cartes de parcours à chaque changement d'étape
 export function signaler(cle, etape, total, reussies) {

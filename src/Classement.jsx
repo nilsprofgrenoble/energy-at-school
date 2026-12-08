@@ -1,15 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
-import { lireClassementPublic, rest, useSession, estEleve } from './serveur';
+import { lireClassementClasse, rest, useSession, estEleve, estProf } from './serveur';
 import { LAMES, libelleScore, medaille, estMoi, lignesDe, jourLundi } from './classement';
 import { pseudo } from './pseudos';
 import { Emo } from './Pictos';
 
 // ═════════════════════════════════════════════════════════════════
-//  CLASSEMENT PUBLIC (ouvert à tous, même sans compte) : trois classements sur des lames qu'on fait glisser
-//  (points · défis relevés · cette semaine). Ne montre que les élèves qui ont choisi d'apparaître : pseudo tiré d'une liste fixe,
-//  établissement, classe, score. Scores calculés par le serveur (supabase/18-classement-energy.sql de simulations-chimie).
-//  Si ce script n'a pas été exécuté dans Supabase, le bloc affiche simplement « pas disponible » : le reste du site n'est pas touché.
-//  Classement SÉPARÉ de celui de la Paillasse virtuelle.
+//  CLASSEMENT DE CLASSE : trois classements sur des lames qu'on fait glisser (points · défis relevés · cette semaine).
+//  Visible seulement par les élèves de la classe et leurs professeurs ; ne montre que les élèves qui ont choisi d'apparaître
+//  (et que le professeur n'a pas retirés) : pseudo tiré d'une liste fixe et score. Aucun nom, aucun identifiant, aucun établissement.
+//  Scores calculés par le serveur (supabase/01-classement-de-classe.sql de ce dépôt). Classement SÉPARÉ de celui de la Paillasse.
 // ═════════════════════════════════════════════════════════════════
 const css = `
   .cl { text-align: left; color: #0f172a; }
@@ -26,7 +25,7 @@ const css = `
   .cl-tete h3 { margin: 0; font: 800 21px Outfit, Inter, sans-serif; color: var(--c); display: flex; align-items: center; gap: 8px; }
   .cl-tete p { margin: 5px 0 0; font-size: 14px; color: #334155; line-height: 1.45; }
   .cl-liste { list-style: none; margin: 0; padding: 0; }
-  .cl-cols, .cl-ligne { display: grid; grid-template-columns: 48px minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(0, .8fr) minmax(70px, auto); gap: 10px; align-items: center; padding: 10px 18px; }
+  .cl-cols, .cl-ligne { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(70px, auto); gap: 10px; align-items: center; padding: 10px 18px; }
   .cl-cols { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #64748b; border-bottom: 1px solid #eadfd2; padding-top: 8px; padding-bottom: 8px; }
   .cl-ligne { border-bottom: 1px solid #f5ede3; font-size: 15px; }
   .cl-ligne:last-child { border-bottom: none; }
@@ -34,9 +33,7 @@ const css = `
   .cl-rang { font: 800 18px Outfit, Inter, sans-serif; color: #475569; text-align: center; }
   .cl-pseudo { font-weight: 800; overflow-wrap: anywhere; }
   .cl-toi { margin-left: 6px; font-size: 11.5px; background: #c2410c; color: #fff; border-radius: 999px; padding: 2px 8px; vertical-align: 2px; }
-  .cl-etab, .cl-classe { color: #334155; overflow-wrap: anywhere; font-size: 14.5px; }
   .cl-score { font-weight: 800; text-align: right; color: var(--c); white-space: nowrap; }
-  .cl-sous { display: none; }
   .cl-vide { padding: 26px 18px; text-align: center; color: #475569; font-size: 15px; line-height: 1.5; }
   .cl-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
   .cl-fleche { border: 2px solid #cbd5e1; background: #fff; border-radius: 50%; width: 38px; height: 38px; font-size: 18px; font-weight: 800; cursor: pointer; color: #0f172a; }
@@ -48,12 +45,7 @@ const css = `
   .cl-lien { border: none; background: none; padding: 0; font: inherit; font-weight: 800; color: #9a3412; text-decoration: underline; cursor: pointer; }
   @media (max-width: 620px) {
     .cl-cols { display: none; }
-    .cl-ligne { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "rang pseudo score" "rang sous sous"; row-gap: 2px; padding: 11px 14px; }
-    .cl-rang { grid-area: rang; }
-    .cl-pseudo { grid-area: pseudo; }
-    .cl-score { grid-area: score; }
-    .cl-etab, .cl-classe { display: none; }
-    .cl-sous { display: block; grid-area: sous; font-size: 13.5px; color: #475569; overflow-wrap: anywhere; }
+    .cl-ligne { grid-template-columns: 40px minmax(0, 1fr) auto; padding: 11px 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .cl-piste { scroll-behavior: auto; } }
 `;
@@ -66,19 +58,16 @@ function Lame({ lame, lignes, moi, lundi, max }) {
         <p>{lame.sous}{lame.code === 'semaine' && lundi ? ` (depuis lundi ${lundi})` : ''}</p>
       </header>
       {lignes.length === 0
-        ? <div className="cl-vide">Personne n’est encore dans ce classement.<br />Soyez les premiers !</div>
+        ? <div className="cl-vide">Personne n’est encore dans ce classement.<br />Il faut avoir choisi d’apparaître, puis terminer un parcours ou un défi en étant connecté.</div>
         : (<>
-          <div className="cl-cols" aria-hidden="true"><span>Rang</span><span>Pseudo</span><span>Établissement</span><span>Classe</span><span style={{ textAlign: 'right' }}>Score</span></div>
+          <div className="cl-cols" aria-hidden="true"><span>Rang</span><span>Pseudo</span><span style={{ textAlign: 'right' }}>Score</span></div>
           <ol className="cl-liste" aria-label={`Classement : ${lame.titre}`}>
             {(max ? lignes.slice(0, max) : lignes).map((l, i) => {
               const p = pseudo(l.adj, l.nom), m = estMoi(l, moi), med = medaille(l.rang);
               return (
-                <li key={`${l.etab}|${l.classe}|${l.adj}|${l.nom}|${i}`} className={`cl-ligne${m ? ' cl-moi' : ''}`}>
+                <li key={`${l.adj}|${l.nom}|${i}`} className={`cl-ligne${m ? ' cl-moi' : ''}`}>
                   <span className="cl-rang" aria-label={`Rang ${l.rang}`}>{med ? <span className={`cl-medaille cl-${med}`}>{l.rang}</span> : l.rang}</span>
                   <span className="cl-pseudo"><Emo e={p.icone}/> {p.texte}{m && <b className="cl-toi">c’est moi</b>}</span>
-                  <span className="cl-etab">{l.etab}</span>
-                  <span className="cl-classe">{l.classe}</span>
-                  <span className="cl-sous">{l.etab} · {l.classe}</span>
                   <span className="cl-score">{libelleScore(lame, l.score)}</span>
                 </li>);
             })}
@@ -87,8 +76,8 @@ function Lame({ lame, lignes, moi, lundi, max }) {
     </section>);
 }
 
-// accueil : version réduite pour la page d'accueil (5 premiers de chaque lame, lien vers le classement complet)
-export function Classement({ aller, accueil = false }) {
+// Classement d'une classe (classeId) : élève de la classe, ou professeur
+function Classement({ aller, classeId }) {
   const sess = useSession();
   const [donnees, setDonnees] = useState(null), [erreur, setErreur] = useState(false), [charge, setCharge] = useState(true);
   const [idx, setIdx] = useState(0), [moi, setMoi] = useState(null), [essai, setEssai] = useState(0);
@@ -96,9 +85,9 @@ export function Classement({ aller, accueil = false }) {
 
   useEffect(() => {
     let vivant = true;
-    lireClassementPublic().then(d => { if (vivant) { setDonnees(d); setCharge(false); } }).catch(() => { if (vivant) { setErreur(true); setCharge(false); } });
+    lireClassementClasse(classeId).then(d => { if (vivant) { setDonnees(d); setCharge(false); } }).catch(() => { if (vivant) { setErreur(true); setCharge(false); } });
     return () => { vivant = false; };
-  }, [essai]);
+  }, [essai, classeId]);
   const lire = () => { setCharge(true); setErreur(false); setEssai(n => n + 1); };
 
   // Un élève connecté retrouve sa propre ligne (mise en valeur) s'il a accepté d'apparaître
@@ -108,9 +97,9 @@ export function Classement({ aller, accueil = false }) {
     let vivant = true;
     (async () => {
       try {
-        const [p, c] = await Promise.all([rest('energy_pseudos?select=adj,nom,classement'), rest('classes?select=nom,etablissement')]);
-        if (vivant && p[0]?.classement && c[0]?.etablissement) setMoi({ adj: p[0].adj, nom: p[0].nom, classe: c[0].nom, etab: c[0].etablissement });
-      } catch { /* script SQL 18 absent ou réseau coupé : pas de mise en valeur */ }
+        const p = await rest('energy_pseudos?select=adj,nom,classement');
+        if (vivant && p[0]?.classement) setMoi({ adj: p[0].adj, nom: p[0].nom });
+      } catch { /* réseau coupé : pas de mise en valeur */ }
     })();
     return () => { vivant = false; };
   }, [eleve]);
@@ -156,7 +145,7 @@ export function Classement({ aller, accueil = false }) {
               </button>))}
           </div>
           <div className="cl-piste" ref={piste} onScroll={surDefilement} aria-busy={charge}>
-            {LAMES.map(l => <Lame key={l.code} lame={l} lignes={lignesDe(donnees, l.code)} moi={moi} lundi={lundi} max={accueil ? 5 : 0} />)}
+            {LAMES.map(l => <Lame key={l.code} lame={l} lignes={lignesDe(donnees, l.code)} moi={moi} lundi={lundi} max={0} />)}
           </div>
           <div className="cl-nav">
             <button type="button" className="cl-fleche" onClick={() => aller1(idx - 1)} disabled={idx === 0} aria-label="Classement précédent">‹</button>
@@ -165,21 +154,34 @@ export function Classement({ aller, accueil = false }) {
           </div>
         </>)}
 
-      {accueil && !erreur && <p className="cl-note" style={{ textAlign: 'center' }}><button type="button" className="cl-lien" onClick={() => aller('classement')}>Voir le classement complet →</button></p>}
-      {!accueil && <p className="cl-note">
+      <p className="cl-note">
         {eleve
           ? <>Vous n’apparaissez que si vous l’avez choisi : <button type="button" className="cl-lien" onClick={() => aller('profil')}>réglez-le dans Mon profil</button>.</>
-          : <>Vous avez un compte élève ? Dans « Mon profil », vous pouvez choisir un pseudo et décider d’apparaître ici.</>}
-        {' '}Un pseudo est tiré d’une liste (jamais de nom ni d’identifiant). Les scores sont calculés à partir de l’avancement enregistré dans les comptes ; ils servent à s’amuser, pas à noter. Ce classement est propre à Energy@School.
-      </p>}
+          : <>Seuls apparaissent les élèves de la classe qui l’ont choisi, et que vous n’avez pas retirés (colonne « Classement de classe » du suivi).</>}
+        {' '}Seuls la classe et ses professeurs voient cette page. Un pseudo est tiré d’une liste (jamais de nom ni d’identifiant). Les parcours et défis comptent s’ils ont été faits en étant connecté, à un rythme normal ; les scores servent à s’amuser, pas à noter.
+      </p>
     </div>);
 }
 
-// Page complète « Classement »
+// Page « Classement de ma classe »
 export function PageClassement({ aller }) {
+  const sess = useSession();
+  const [classes, setClasses] = useState(null), [choix, setChoix] = useState('');
+  const prof = estProf(sess), eleve = estEleve(sess);
+  useEffect(() => {
+    if (!prof) return;
+    rest('classes?select=id,nom&site=in.(energy,deux)&order=cree_le').then(c => { setClasses(c); setChoix(c[0]?.id || ''); }).catch(() => setClasses([]));
+  }, [prof, sess?.user?.id]);
+  const carte = { background: '#fff', border: '1px solid #eadfd2', borderRadius: 18, padding: '16px 18px', fontSize: 15, color: '#334155', lineHeight: 1.55 };
+  if (!prof && !eleve) return <div style={carte}>Le classement est réservé à chaque classe : connectez-vous avec le compte donné par votre professeur (bouton « Se connecter », en haut à droite) pour voir celui de votre classe.</div>;
+  const classeId = eleve ? sess.profil.classe_id : choix;
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      <p style={{ margin: 0, fontSize: 15, color: '#334155', lineHeight: 1.5 }}>Faites glisser les lames pour changer de classement. Seuls les élèves qui l’ont choisi apparaissent, sous un pseudo.</p>
-      <Classement aller={aller} />
+      <p style={{ margin: 0, fontSize: 15, color: '#334155', lineHeight: 1.5 }}>Le classement de {eleve ? 'ta classe' : 'la classe'} : faites glisser les lames pour changer de classement.</p>
+      {prof && classes && classes.length === 0 && <div style={carte}>Aucune classe n’est réglée sur Energy@School. Créez-la dans la Paillasse virtuelle (« Gérer la classe » → site : Energy@School).</div>}
+      {prof && classes && classes.length > 1 && (
+        <label style={{ fontSize: 14.5, fontWeight: 800, color: '#0f172a' }}>Classe : <select value={choix} onChange={e => setChoix(e.target.value)} style={{ font: 'inherit', padding: '6px 10px', borderRadius: 10, border: '2px solid #cbd5e1' }}>
+          {classes.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}</select></label>)}
+      {classeId && <Classement key={classeId} aller={aller} classeId={classeId} />}
     </div>);
 }

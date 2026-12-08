@@ -68,7 +68,8 @@ export function PageAPropos() {
         <p style={texte}>
           Les comptes sont anonymes : c'est le professeur qui les crée. Vous avez un identifiant du type <strong>ense-07</strong> et
           un pseudo choisi dans une liste. Aucun nom, aucune adresse. Votre avancement est gardé sur votre appareil, et sur un
-          serveur (Supabase) si vous avez un compte, pour le retrouver ailleurs. Pas de publicité, pas de suivi par des services extérieurs.
+          serveur (Supabase) si vous avez un compte, pour le retrouver ailleurs. Si vous le choisissez, votre pseudo et votre score
+          apparaissent dans le classement de votre classe, visible seulement par vos camarades et vos professeurs. Pas de publicité, pas de suivi par des services extérieurs.
         </p>
         <p style={texte}>
           Le sondage « Préparer la conférence » se passe sans compte : l'élève reçoit un simple numéro (« Élève 7 »), sans nom ni pseudo.
