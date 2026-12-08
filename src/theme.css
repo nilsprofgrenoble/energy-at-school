@@ -193,8 +193,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .es-actif .ic { color: #fff; }
 @media (max-width: 640px) {
   .es-nav { flex-direction: column; align-items: stretch; gap: 12px; }
-  .es-groupe-liste { display: grid; grid-template-columns: 1fr 1fr; }
-  .es-groupe-liste .es-onglet { white-space: normal; }
+  }
+/* Téléphone : logo plus petit, et menu des ateliers sur UNE ligne qu'on fait glisser (au lieu de 5 groupes empilés qui mangeaient 60 % de l'écran) */
+@media (max-width: 640px) {
+  .es-entete-haut { padding: 6px 12px; gap: 4px 8px; }
+  .es-marque img { height: 40px !important; }
+  .es-util { padding: 5px 6px; font-size: 13px; }
+  .es-nav { flex-wrap: nowrap; flex-direction: row; align-items: center; gap: 0; padding: 8px 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .es-nav::-webkit-scrollbar { display: none; }
+  .es-groupe { flex: none; flex-direction: row; align-items: center; padding: 0 10px; border-left: 2px solid #f0d6b5; }
+  .es-groupe:first-child { padding-left: 0; border-left: 0; }
+  .es-groupe-titre { display: none; }
+  .es-groupe-liste { flex-wrap: nowrap; }
+  .es-onglet { white-space: nowrap; font-size: 14px; padding: 7px 10px; }
 }
 @media (max-width: 760px) { .es-marque-texte { display: none; } }
 
