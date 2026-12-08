@@ -121,7 +121,6 @@ export async function rpcPublic(nom, corps = {}) {
   const t = await r.text();
   return t ? JSON.parse(t) : null;
 }
-// Classement public (supabase/18-classement-energy.sql de simulations-chimie) : ouvert à tous, même sans compte. Seule la clé publique est envoyée.
 // Signalement d'un problème (supabase/21-signalements.sql) : ouvert à tous, même sans compte, en écriture seule. Seule la clé publique est envoyée.
 export async function envoyerSignalement(corps) {
   let r;
@@ -138,13 +137,8 @@ export async function envoyerCapture(blob) {
   if (!r.ok) throw new ErreurServeur(await messageDe(r), r.status);
   return chemin;
 }
-export async function lireClassementPublic() {
-  let r;
-  try { r = await fetch(`${URL_SB}/rest/v1/rpc/classement_public_energy`, { method: 'POST', headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: '{}' }); }
-  catch { throw new ErreurServeur('Serveur injoignable : vérifiez votre connexion internet.', 0); }
-  if (!r.ok) throw new ErreurServeur(await messageDe(r), r.status);
-  return r.json();
-}
+// Classement DE CLASSE (supabase/01-classement-de-classe.sql de ce dépôt) : réservé aux élèves de la classe et à leurs professeurs (la base refuse les autres).
+export const lireClassementClasse = classeId => rpc('energy_classement_classe', { c: classeId });
 // Lit toutes les lignes, par pages de 1000
 export async function toutLire(chemin) {
   const lignes = [];
