@@ -8,7 +8,6 @@ import { SimulationStockage } from "./ateliers/Stockage";
 import { SimulationHydrogene } from "./ateliers/Hydrogene";
 import { BoutonCompte, PageProfil, PageSuivi } from "./Compte";
 import { PageAPropos } from "./APropos";
-import { PageClassement } from "./Classement";
 import { PageConference } from "./conference/Conference";
 import { PageMesFiches } from "./fiches/Fiche";
 import { ATELIERS, nbFichesDebloquees } from "./fiches/regles";
@@ -39,7 +38,6 @@ const PAGES = [
   { slug: 'profil', nom: 'Mon profil', groupe: null, icone: '👤', couleur: '#ea580c', composant: PageProfil, compte: true },
   { slug: 'suivi', nom: 'Suivi des classes', groupe: null, icone: '👩‍🏫', couleur: '#ea580c', composant: PageSuivi, compte: true },
   { slug: 'mes-fiches', nom: 'Mes fiches', groupe: null, icone: '📚', couleur: '#ea580c', composant: PageMesFiches, description: "Vos fiches de révision « À retenir » : définitions, équations, valeurs et schémas, à relire et à imprimer." },
-  { slug: 'classement', nom: 'Classement', groupe: null, icone: '🏆', couleur: '#c2410c', composant: PageClassement, description: "Le classement public d'Energy@School : points, défis relevés et activité de la semaine, pour les élèves qui ont choisi d'apparaître." },
   // Page d'information (hors de la barre d'ateliers : accessible depuis l'en-tête et le pied de page)
   { slug: 'a-propos', nom: 'À propos', groupe: null, icone: 'ℹ️', couleur: '#ea580c', composant: PageAPropos, description: "Qui a construit ce site, avec quelle aide, et comment vos données sont traitées : transparence sur Energy@School." },
 ];
@@ -151,7 +149,7 @@ export default function App() {
         <a href="?atelier=a-propos" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); aller('a-propos'); }} style={{ color: 'inherit', fontWeight: 700 }}>À propos</a>
       </footer>
       {slug !== 'conference' && <SignalerProbleme slug={slug} titre={page.nom} />}
-      <Calculatrice visible={!page.compte && slug !== 'presentation' && slug !== 'a-propos' && slug !== 'classement' && slug !== 'mes-fiches' && slug !== 'conference'} />
+      <Calculatrice visible={!page.compte && slug !== 'presentation' && slug !== 'a-propos' && slug !== 'mes-fiches' && slug !== 'conference'} />
     </div>
   );
 }

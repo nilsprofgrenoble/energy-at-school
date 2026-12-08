@@ -7,7 +7,6 @@ import { cardStyle, KIT, styleBouton, styleBoite } from './commun';
 import { useSession, estEleve, estProf, connexion, deconnexion, changerMotDePasse, rest, toutLire, getSession } from './serveur';
 import { FAMILLES, TOUS_PARCOURS, DEFIS, NIVEAUX, bilan, termine, useSuivi, synchroniser, oublierLocal } from './avancement';
 import { pseudo, propositions, ADJECTIFS, NOMS } from './pseudos';
-import { finVerifiee } from './classement';
 import { Emo, Pic } from './Pictos';
 
 const CLE_PROPRIO = 'es-proprietaire';
@@ -74,8 +73,7 @@ function usePseudo() {
   useEffect(() => {
     if (!estEleve(s)) { setP(undefined); return; }
     let vivant = true;
-    rest('energy_pseudos?select=adj,nom,classement')
-      .catch(() => rest('energy_pseudos?select=adj,nom').then(l => l.map(x => ({ ...x, classement: undefined }))))     // script SQL 18 pas encore appliqué
+    rest('energy_pseudos?select=adj,nom')
       .then(l => { if (vivant) setP(l[0] || null); }).catch(() => { if (vivant) setP(null); });
     return () => { vivant = false; };
   }, [s?.user?.id, s?.profil?.role]);
@@ -128,13 +126,6 @@ export function PageProfil({ aller }) {
       setMsg(e.statut === 409 ? 'Ce pseudo est déjà pris dans votre classe : choisissez-en un autre.' : 'Impossible d’enregistrer le pseudo pour le moment.');
       setProps(propositions(4, Math.random, p ? [[p.adj, p.nom]] : []));
     }
-  };
-  const accord = async oui => {
-    setMsg('');
-    try {
-      await rest('energy_pseudos?user_id=eq.' + s.user.id, { method: 'PATCH', corps: { classement: oui }, entetes: { Prefer: 'return=minimal' } });
-      setP({ ...p, classement: oui });
-    } catch { setMsg('Impossible d’enregistrer ce choix pour le moment.'); }
   };
   const nouveauMdp = async () => {
     setMsg('');
@@ -198,29 +189,12 @@ export function PageProfil({ aller }) {
 
       <div style={styleBoite}>
         <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, marginBottom: 6 }}>{p ? 'Changer de pseudo' : 'Choisissez votre pseudo'}</div>
-        <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 6 }}>Votre pseudo est tiré d’une liste : il n’y a ni nom ni prénom. Seul votre professeur le voit, sauf si vous choisissez d’apparaître dans le classement public ci-dessous.</div>
+        <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 6 }}>Votre pseudo est tiré d’une liste : il n’y a ni nom ni prénom. Seul votre professeur le voit.</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {props.map(([a, n]) => { const q = pseudo(a, n); return <button key={`${a}-${n}`} onClick={() => choisir([a, n])} style={styleBouton(false, '#ea580c')}><Emo e={q.icone}/> {q.texte}</button>; })}
           <button onClick={() => setProps(propositions(4))} style={styleBouton(false, '#475569')}><Emo e="🎲"/> D’autres idées</button>
         </div>
       </div>
-
-      {p && p.classement !== undefined && (
-        <div style={styleBoite}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, marginBottom: 6 }}><Emo e="🏆"/> Classement public</div>
-          <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14.5, color: KIT.txt, lineHeight: 1.5, cursor: 'pointer' }}>
-            <input type="checkbox" checked={!!p.classement} onChange={e => accord(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2, flex: 'none' }} />
-            <span>Apparaître dans le classement public d’Energy@School</span>
-          </label>
-          <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
-            {p.classement
-              ? <>Tout le monde peut alors voir : votre pseudo, l’établissement, votre classe et votre score. Jamais votre nom ni votre identifiant. Décochez pour disparaître immédiatement.</>
-              : <>Désactivé par défaut. Si vous cochez, tout le monde pourra voir votre pseudo, l’établissement, votre classe et votre score. Jamais votre nom ni votre identifiant.</>}
-            <span style={{ display: 'block', marginTop: 4 }}>Comptent dans le classement les parcours et défis faits en étant connecté, à votre rythme : un parcours fini en quelques secondes ne compte pas.</span>
-            {p.classement && etab === '' && <strong style={{ display: 'block', color: '#9a3412', marginTop: 4 }}>Votre professeur n’a pas encore indiqué l’établissement de la classe : vous n’apparaîtrez pas tant que ce n’est pas fait.</strong>}
-          </div>
-          <a href="?atelier=classement" onClick={e => { e.preventDefault(); aller('classement'); }} style={{ display: 'inline-block', marginTop: 6, fontSize: 13.5, fontWeight: 800, color: '#9a3412' }}>Voir le classement →</a>
-        </div>)}
 
       {msg && <div role="status" style={{ fontSize: 14, color: msg.startsWith('Mot de passe modifié') ? '#15803d' : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -254,29 +228,17 @@ export function PageSuivi({ aller }) {
         setEleves(el);
         if (!el.length) { setProg([]); setPseud([]); return; }
         const ids = el.map(e => e.user_id).join(',');
-        try { setProg(await toutLire(`energy_progres?select=user_id,cle,etape,total,reussies,debut,debut_etape,fini&user_id=in.(${ids})`)); }
-        catch { setProg(await toutLire(`energy_progres?select=user_id,cle,etape,total,reussies&user_id=in.(${ids})`)); }     // script SQL 19 pas encore appliqué
-        try { setPseud(await toutLire(`energy_pseudos?select=user_id,adj,nom,classement,exclu&user_id=in.(${ids})`)); }
-        catch { setPseud(await toutLire(`energy_pseudos?select=user_id,adj,nom&user_id=in.(${ids})`)); }     // script SQL 18 pas encore appliqué
+        setProg(await toutLire(`energy_progres?select=user_id,cle,etape,total,reussies&user_id=in.(${ids})`));
+        setPseud(await toutLire(`energy_pseudos?select=user_id,adj,nom&user_id=in.(${ids})`));
       } catch (e) { setErr(e.message); }
     })();
   }, [classeId]);
   const lignes = useMemo(() => eleves.map(e => {
     const suivi = {}; prog.filter(l => l.user_id === e.user_id).forEach(l => { suivi[l.cle] = l; });
     const p = pseud.find(x => x.user_id === e.user_id);
-    const fins = [...TOUS_PARCOURS.map(x => [x.cle, false]), ...DEFIS.map(x => [x.cle, true])].filter(([c]) => termine(suivi[c]) && suivi[c].debut !== undefined);
-    const nonVerif = fins.filter(([c, d]) => !finVerifiee(suivi[c], d)).length;
-    return { ...e, suivi, pseudo: p ? pseudo(p.adj, p.nom) : null, classement: p?.classement, exclu: !!p?.exclu, bilan: bilan(suivi), nonVerif };
+    return { ...e, suivi, pseudo: p ? pseudo(p.adj, p.nom) : null, bilan: bilan(suivi) };
   }), [eleves, prog, pseud]);
   if (!estProf(s)) return <div style={cardStyle}>Page réservée aux professeurs connectés. <button onClick={() => aller('presentation')} style={styleBouton(false)}>Retour</button></div>;
-  const [msgClassement, setMsgClassement] = useState('');
-  const basculerExclusion = async r => {
-    setMsgClassement('');
-    try {
-      await rest('rpc/exclure_energy_du_classement', { method: 'POST', corps: { eleve: r.user_id, retirer: !r.exclu } });
-      setPseud(l => l.map(x => (x.user_id === r.user_id ? { ...x, exclu: !r.exclu } : x)));
-    } catch { setMsgClassement('Impossible de modifier le classement pour le moment (le script SQL 18 est-il lancé ?).'); }
-  };
   const exporter = () => {
     const tete = ['identifiant', 'pseudo', 'niveau', 'points', 'parcours terminés', 'défis relevés', ...TOUS_PARCOURS.map(p => p.nom), ...DEFIS.map(d => 'défi ' + d.nom)];
     const l = lignes.map(r => [r.identifiant, r.pseudo?.texte || '', r.bilan.niveau.nom, r.bilan.points, r.bilan.faits, r.bilan.defis, ...TOUS_PARCOURS.map(p => (r.suivi[p.cle] ? `${Math.min(r.suivi[p.cle].etape + 1, r.suivi[p.cle].total)}/${r.suivi[p.cle].total}` : '')), ...DEFIS.map(d => (termine(r.suivi[d.cle]) ? 'oui' : ''))]);
@@ -294,7 +256,6 @@ export function PageSuivi({ aller }) {
         <button onClick={seDeconnecter} style={{ ...styleBouton(false, '#b91c1c'), marginLeft: 'auto' }}>Se déconnecter</button>
       </div>
       {err && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, fontSize: 14 }}>{err}</div>}
-      {msgClassement && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, fontSize: 14 }}>{msgClassement}</div>}
       {classes && !classes.length && !err && (
         <div style={{ ...styleBoite, fontSize: 14, lineHeight: 1.55 }}>
           Aucune classe n’est réglée sur Energy@School. Créez la classe et ses comptes dans le suivi de la Paillasse virtuelle
@@ -304,19 +265,15 @@ export function PageSuivi({ aller }) {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ borderCollapse: 'collapse', fontSize: 13.5, minWidth: 640, width: '100%' }}>
             <thead><tr style={{ background: '#f1f5f9' }}>
-              <th style={th}>Élève</th><th style={th}>Pseudo</th><th style={th}>Niveau</th><th style={th}>Défis</th>{lignes.some(r => r.classement !== undefined) && <th style={th}>Classement public</th>}
+              <th style={th}>Élève</th><th style={th}>Pseudo</th><th style={th}>Niveau</th><th style={th}>Défis</th>
               {TOUS_PARCOURS.map(p => <th key={p.cle} style={{ ...th, fontSize: 11.5, maxWidth: 90 }} title={p.nom}><Emo e={FAMILLES.find(f => f.id === p.famille).icone}/> {p.nom}</th>)}
             </tr></thead>
             <tbody>{lignes.map(r => (
               <tr key={r.user_id} style={{ borderTop: '1px solid #e2e8f0' }}>
                 <td style={td}><strong>{r.identifiant}</strong></td>
                 <td style={td}>{r.pseudo ? <><Emo e={r.pseudo.icone}/> {r.pseudo.texte}</> : <span style={{ color: '#94a3b8' }}>—</span>}</td>
-                <td style={td}><Emo e={r.bilan.niveau.icone}/> {r.bilan.niveau.nom} <span style={{ color: '#64748b' }}>({r.bilan.points}/{r.bilan.max})</span>{r.nonVerif > 0 && <span title="Parcours ou défis terminés sans que le serveur les ait vus se dérouler à un rythme normal (trop rapides, ou faits sans être connecté). Ils ne comptent pas dans le classement public. Ce n’est pas une preuve de triche." style={{ marginLeft: 6, fontSize: 12, fontWeight: 700, color: '#9a3412', background: '#ffedd5', borderRadius: 10, padding: '1px 7px', whiteSpace: 'nowrap' }}>{r.nonVerif} non vérifié{r.nonVerif > 1 ? 's' : ''}</span>}</td>
+                <td style={td}><Emo e={r.bilan.niveau.icone}/> {r.bilan.niveau.nom} <span style={{ color: '#64748b' }}>({r.bilan.points}/{r.bilan.max})</span></td>
                 <td style={{ ...td, textAlign: 'center' }} title={DEFIS.filter(d => termine(r.suivi[d.cle])).map(d => d.nom).join(', ')}>{r.bilan.defis}/{r.bilan.totalDefis}</td>
-                {lignes.some(x => x.classement !== undefined) && <td style={td}>
-                  {r.exclu ? <span style={{ color: '#b91c1c', fontWeight: 700 }}>retiré</span> : r.classement ? <span style={{ color: '#166534', fontWeight: 700 }}>visible</span> : <span style={{ color: '#94a3b8' }}>—</span>}
-                  {(r.classement || r.exclu) && <button onClick={() => basculerExclusion(r)} style={{ ...styleBouton(false, '#475569'), marginLeft: 6, padding: '2px 8px', fontSize: 12 }}>{r.exclu ? 'Rétablir' : 'Retirer'}</button>}
-                </td>}
                 {TOUS_PARCOURS.map(p => { const v = r.suivi[p.cle]; return (
                   <td key={p.cle} style={{ ...td, textAlign: 'center' }}>{termine(v) ? <><Emo e="✅"/></> : v ? <span style={{ color: '#64748b' }}>{Math.round(100 * Math.min(v.etape, v.total - 1) / (v.total - 1))} %</span> : <span style={{ color: '#cbd5e1' }}>·</span>}</td>); })}
               </tr>))}
@@ -324,7 +281,7 @@ export function PageSuivi({ aller }) {
           </table>
           {!lignes.length && <div style={{ fontSize: 14, color: KIT.txt2, padding: 8 }}>Cette classe n’a pas encore d’élèves.</div>}
         </div>)}
-      <div style={{ fontSize: 12.5, color: KIT.txt2 }}>« non vérifié » : terminé trop vite, ou sans être connecté ; ne compte pas dans le classement public (ce n’est pas une preuve de triche). « <Emo e="✅"/> » : parcours terminé (dernière étape atteinte). Pourcentage : étape la plus avancée atteinte. « Défis » : défis relevés en entier. Points = parcours terminés + défis relevés ; l’ordre est libre.</div>
+      <div style={{ fontSize: 12.5, color: KIT.txt2 }}>« <Emo e="✅"/> » : parcours terminé (dernière étape atteinte). Pourcentage : étape la plus avancée atteinte. « Défis » : défis relevés en entier. Points = parcours terminés + défis relevés ; l’ordre est libre.</div>
     </div>
   );
 }

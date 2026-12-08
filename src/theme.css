@@ -161,12 +161,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media print { .fiche-titre { font-size: 17pt; } }
 
-/* Médailles du classement : pastille numérotée (remplace les emojis 🥇🥈🥉) */
-.cl-medaille { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 800 13px 'Outfit', sans-serif; color: #fff; }
-.cl-or { background: #c98a0b; }
-.cl-argent { background: #8794a5; }
-.cl-bronze { background: #a8643a; }
-.ea-compte .ic, .ea-bouton .ic, .ea-mode .ic, .cl-onglet .ic, .cl-tete .ic { flex: none; }
+.ea-compte .ic, .ea-bouton .ic, .ea-mode .ic { flex: none; }
 
 /* ── En-tête : actions du site (discrètes) et simulations (onglets bien visibles) ── */
 .es-util { display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: #475569; font: 700 13.5px 'Nunito', sans-serif; cursor: pointer; text-decoration: none; }
