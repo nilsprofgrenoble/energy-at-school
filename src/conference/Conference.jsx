@@ -263,7 +263,7 @@ function BilanDoc({ bilan, retour, enseignant, exemple }) {
   const pages = []; for (let k = 0; k < lignes.length; k += 6) pages.push(lignes.slice(k, k + 6));
   const entete = <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottom: `2px solid ${ORANGE}`, paddingBottom: 8 }}>
     <img src={`${import.meta.env.BASE_URL}energy-logo.png`} alt="Energy@School" style={{ height: 46, width: 'auto' }} />
-    <div style={{ textAlign: 'right', color: GRIS, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 }}>Préparation de la conférence<br />« L'énergie : c'est quoi ? »</div>
+    <div style={{ textAlign: 'right', color: GRIS, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 }}>Préparation de la conférence<br />« Enjeux socio-écologiques : énergieS et société humaine »</div>
   </div>;
   const ligneQ = { fontWeight: 800, color: ENCRE, lineHeight: 1.35, fontSize: 13.5 };
   const ligneStats = { marginTop: 1, fontSize: 12.5, color: ENCRE, lineHeight: 1.45 };
@@ -443,7 +443,7 @@ function EssaiConference({ retour }) {
 function QuestionnaireIntervenants({ retour }) {
   const entete = <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottom: `2px solid ${ORANGE}`, paddingBottom: 8 }}>
     <img src={`${import.meta.env.BASE_URL}energy-logo.png`} alt="Energy@School" style={{ height: 46, width: 'auto' }} />
-    <div style={{ textAlign: 'right', color: GRIS, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 }}>Préparation de la conférence introductive<br />Questionnaire et réponses attendues</div>
+    <div style={{ textAlign: 'right', color: GRIS, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 }}>Conférence « Enjeux socio-écologiques : énergieS et société humaine »<br />Questionnaire et réponses attendues</div>
   </div>;
   const pages = [QUESTIONS.slice(0, 3), QUESTIONS.slice(3, 7), QUESTIONS.slice(7)];
   let num = 0;
