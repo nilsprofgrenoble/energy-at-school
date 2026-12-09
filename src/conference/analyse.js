@@ -60,7 +60,7 @@ export const dateFr = iso => new Date(iso).toLocaleDateString('fr-FR', { day: 'n
 export function texteBilan(bilan, { enseignant = '' } = {}) {
   const A = analyserBilan(bilan);
   const L = [];
-  L.push(`Energy@School : préparation de la conférence introductive`);
+  L.push(`Energy@School : préparation de la conférence « Enjeux socio-écologiques : énergieS et société humaine »`);
   L.push(`Classe : ${bilan.classe} · ${bilan.nb_eleves} élève${bilan.nb_eleves > 1 ? 's' : ''} · ${dateFr(bilan.cree_le)}${enseignant ? ` · ${enseignant}` : ''}`);
   L.push('');
   L.push(`Sondage de ${bilan.questions.length} questions, sans correction donnée aux élèves, passé avant la journée. Chaque élève a indiqué s'il était sûr de sa réponse.`);
