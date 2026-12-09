@@ -28,7 +28,7 @@ import { SignalerProbleme } from './SignalerProbleme';
 
 const PAGES = [
   { slug: 'presentation', nom: 'Présentation', groupe: null, icone: '🧭', couleur: '#ea580c', composant: EnergyAccueil },
-  { slug: 'conference', nom: 'Préparer la conférence', groupe: null, icone: '📋', couleur: '#ea580c', composant: PageConference, description: "Avant la journée Energy@School : un sondage de 12 questions, sans correction, pour faire émerger les questions et les idées fausses de la classe avant la conférence introductive." },
+  { slug: 'conference', nom: 'Préparer la conférence', groupe: null, icone: '📋', couleur: '#ea580c', composant: PageConference, description: "Avant la journée Energy@School : un sondage de 10 questions, sans correction, en classe ou à la maison, pour faire émerger les questions et les idées fausses de la classe avant la conférence introductive." },
   { slug: 'production-1', nom: 'Turbine Pelton', groupe: 'Produire', icone: '🌀', couleur: '#0284c7', composant: SimulationProduction1 },
   { slug: 'production-2', nom: 'Banc Pelton', groupe: 'Produire', icone: '⚙️', couleur: '#7c3aed', composant: SimulationProduction2 },
   { slug: 'production-3', nom: "Au fil de l'eau", groupe: 'Produire', icone: '🏞️', couleur: '#0891b2', composant: SimulationProduction3 },

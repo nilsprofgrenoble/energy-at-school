@@ -27,7 +27,7 @@ test('sans réponse', () => {
 });
 test('bilan complet et texte', () => {
   const stats = QUESTIONS.map(x => ({ n: 10, rep: x.choix.map((_, i) => (i === x.bonne ? 8 : i === (x.bonne + 1) % x.choix.length ? 2 : 0)), sur: x.choix.map((_, i) => (i === x.bonne ? 7 : 1)) }));
-  stats[3] = { n: 10, rep: [6, 0, 1, 3].map((v, i) => (i === 3 ? 3 : v)), sur: [5, 0, 0, 2] };   // pile vide : 60 % « plus d'électrons », sûrs
+  stats[3] = { n: 10, rep: [6, 0, 1, 3].map((v, i) => (i === 3 ? 3 : v)), sur: [5, 0, 0, 2] };   // éolienne : 60 % « une énergie renouvelable », sûrs
   const bilan = { classe: '2nde 3', nb_eleves: 10, cree_le: '2026-12-03T10:00:00Z', questions: QUESTIONS, stats, questions_classe: ['Pourquoi pas le solaire partout ?'] };
   const A = analyserBilan(bilan);
   assert.equal(A.conceptions.length, 1);
@@ -35,5 +35,16 @@ test('bilan complet et texte', () => {
   const t = texteBilan(bilan);
   assert.match(t, /2nde 3/);
   assert.match(t, /Pourquoi pas le solaire/);
-  assert.match(t, /Elle n'a plus d'électrons/);
+  assert.match(t, /une énergie renouvelable/);
+});
+test('jeu de questions : 10 questions valides, adossées à la conférence', () => {
+  assert.equal(QUESTIONS.length, 10);
+  assert.equal(new Set(QUESTIONS.map(x => x.id)).size, QUESTIONS.length);
+  for (const x of QUESTIONS) {
+    assert.ok(x.bonne >= 0 && x.bonne < x.choix.length, x.id);
+    assert.ok(x.diapo && x.cible && x.explication && x.theme, x.id);
+    assert.ok(x.enonce.length <= 400 && x.explication.length <= 800 && x.choix.every(c => c.length >= 1 && c.length <= 200), x.id);
+  }
+  const positions = new Set(QUESTIONS.map(x => x.bonne));
+  assert.equal(positions.size, 4);                     // bonnes réponses réparties sur A, B, C et D
 });
