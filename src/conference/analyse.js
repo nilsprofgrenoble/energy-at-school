@@ -9,7 +9,7 @@
 //    manque             : moins de la moitié de réponses justes, ou au moins la moitié de la classe « pas sûre » ;
 //    acquis             : au moins 70 % de réponses justes (et moins de la moitié de « pas sûrs ») ;
 //    sinon              : « partiel » (entre 50 % et 70 % de réponses justes).
-//  Hypothèses : chaque élève répond seul, sans consulter ; « sûr » est une auto-évaluation binaire (pas une mesure) ;
+//  Hypothèses : chaque élève répond seul, sans consulter (moins sûr à la maison : le bilan le signale) ; « sûr » est une auto-évaluation binaire (pas une mesure) ;
 //  avec un petit effectif (moins de 8 élèves), un seul élève pèse plus de 12 % : les catégories sont indicatives.
 // ════════════════════════════════════════════════════════════════════════════
 
@@ -64,6 +64,7 @@ export function texteBilan(bilan, { enseignant = '' } = {}) {
   L.push(`Classe : ${bilan.classe} · ${bilan.nb_eleves} élève${bilan.nb_eleves > 1 ? 's' : ''} · ${dateFr(bilan.cree_le)}${enseignant ? ` · ${enseignant}` : ''}`);
   L.push('');
   L.push(`Sondage de ${bilan.questions.length} questions, sans correction donnée aux élèves, passé avant la journée. Chaque élève a indiqué s'il était sûr de sa réponse.`);
+  if (bilan.mode === 'maison') L.push('Questionnaire passé à la maison : les élèves ont pu chercher certaines réponses, les réponses justes peuvent être surestimées.');
   if (A.petitEffectif) L.push(`Attention : effectif faible (moins de ${EFFECTIF_MIN} élèves), résultats indicatifs.`);
   L.push('');
   L.push('CE QUE LA CLASSE PENSE À TORT (conceptions erronées, réponses fausses données avec assurance)');
