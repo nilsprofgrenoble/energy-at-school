@@ -5,6 +5,7 @@ import { useSuivi, bilan } from "../avancement";
 import { FormulaireConnexion } from "../Compte";
 import { Emo, Pic, PicSvg } from '../Pictos';
 import { LogosPartenaires, MentionSite, LIEN_DISPOSITIF } from "../Partenaires";
+import { mailAcces } from "../EspaceEnseignant";
 
 // ====================================================
 // ENERGY@SCHOOL — PAGE D'ENTRÉE
@@ -81,17 +82,35 @@ export function EnergyAccueil({ aller }) {
             <p>{b.points} point{b.points > 1 ? 's' : ''} sur {b.max}. Continuez : chaque parcours terminé et chaque défi relevé comptent.</p>
             <a className="ea-bouton" href="?atelier=profil" onClick={e => va(e, 'profil')}>Mon profil et mes niveaux ›</a>
           </> : estProf(s) ? <>
-            <h2>Suivi des classes</h2>
-            <p>Retrouvez l'avancement de vos élèves, parcours par parcours.</p>
-            <a className="ea-bouton" href="?atelier=suivi" onClick={e => va(e, 'suivi')}>Ouvrir le suivi ›</a>
+            <h2>Ma journée Energy@School</h2>
+            <p>La date de votre journée, les trois étapes de préparation (conférence, classe, ateliers) et l'avancement de vos élèves.</p>
+            <a className="ea-bouton" href="?atelier=enseignant" onClick={e => va(e, 'enseignant')}>Ouvrir mon espace ›</a>
           </> : <>
             <h2>Vous avez un compte ?</h2>
             <p>Connectez-vous avec l'identifiant donné par votre professeur : votre avancement est enregistré, vous choisissez un pseudo et vous débloquez des niveaux. Sans compte, tout reste utilisable.</p>
             <button className="ea-bouton" onClick={() => setConnexionOuverte(true)}><Emo e="🔑"/> Se connecter</button>
+            <p className="ea-compte-code">Un code à 6 chiffres pour le sondage ? <a href="?atelier=conference" onClick={e => va(e, 'conference')}>Répondre aux questions ›</a></p>
           </>}
         </div>
       </section>
       {connexionOuverte && <FormulaireConnexion onFermer={() => setConnexionOuverte(false)} />}
+
+      {!estEleve(s) && !estProf(s) && (
+        <section className="ea-profs" aria-labelledby="ea-profs-titre">
+          <div className="ea-profs-tete">
+            <h2 id="ea-profs-titre"><Emo e="👩‍🏫"/> Vous accompagnez une classe à la journée ?</h2>
+            <p>Trois étapes, de 3 à 10 minutes chacune, dans l'ordre que vous voulez. Votre espace enseignant les coche au fur et à mesure.</p>
+          </div>
+          <ol className="ea-profs-etapes">
+            <li><b>Préparer la conférence</b><span>10 questions en classe avec un code : vos élèves n'ont pas besoin de compte. Vous obtenez le bilan des idées fausses de la classe.</span></li>
+            <li><b>Créer votre classe</b><span>Sur la Paillasse virtuelle, avec le même compte : vos élèves reçoivent un identifiant et leur avancement s'enregistre.</span></li>
+            <li><b>Lancer les ateliers</b><span>Un premier parcours guidé en classe, avec eux, puis le reste à la maison.</span></li>
+          </ol>
+          <div className="ea-profs-actions">
+            <button className="ea-bouton ea-bouton-plein" onClick={() => setConnexionOuverte(true)}><Emo e="🔑"/> Se connecter (compte enseignant)</button>
+            <a className="ea-profs-lien" href={mailAcces()}>Pas de compte, ou identifiants perdus ? Écrire à Nils ›</a>
+          </div>
+        </section>)}
 
       <section className="ea-dispositif" aria-labelledby="ea-dispositif-titre">
         <h2 id="ea-dispositif-titre">Le dispositif Energy@School</h2>
@@ -157,8 +176,8 @@ export function EnergyAccueil({ aller }) {
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
           <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' }}>Et après ? Découvrez la Paillasse virtuelle</div>
           <div style={{ fontSize: 15, color: TXT2, lineHeight: 1.55, margin: '2px 0 6px' }}>
-            Le même principe, pour la chimie et la physique : plus de 60 simulations avec parcours guidé, exploration libre et défis,
-            et des exercices par compétence, de la Seconde au BTS. Gratuit, sans inscription.
+            Le même principe, pour la chimie et la physique : plus de 350 simulations avec parcours guidé, exploration libre et défis,
+            et plus de 4 000 exercices par compétence, de la Seconde au BTS. Gratuit, sans inscription.
           </div>
           <span style={{ fontSize: 14.5, fontWeight: 800, color: '#0b4f94' }}>Ouvrir paillasse-virtuelle.fr ›</span>
         </div>

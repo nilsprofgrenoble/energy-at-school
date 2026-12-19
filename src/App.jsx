@@ -10,6 +10,7 @@ import { BoutonCompte, PageProfil, PageSuivi } from "./Compte";
 import { PageAPropos } from "./APropos";
 import { PageClassement } from "./Classement";
 import { PageConference } from "./conference/Conference";
+import { EspaceEnseignant } from "./EspaceEnseignant";
 import { PageMesFiches } from "./fiches/Fiche";
 import { ATELIERS, nbFichesDebloquees } from "./fiches/regles";
 import { aFiche } from "./fiches/contenu";
@@ -37,6 +38,7 @@ const PAGES = [
   { slug: 'hydrogene', nom: 'Hydrogène', groupe: 'Stocker et restituer', icone: '💧', couleur: '#16a34a', composant: SimulationHydrogene },
   // Pages de compte (hors de la barre d'onglets : on y accède par le bouton en haut à droite)
   { slug: 'profil', nom: 'Mon profil', groupe: null, icone: '👤', couleur: '#ea580c', composant: PageProfil, compte: true },
+  { slug: 'enseignant', nom: 'Ma journée Energy@School', groupe: null, icone: '👩‍🏫', couleur: '#ea580c', composant: EspaceEnseignant, compte: true },
   { slug: 'suivi', nom: 'Suivi des classes', groupe: null, icone: '👩‍🏫', couleur: '#ea580c', composant: PageSuivi, compte: true },
   { slug: 'mes-fiches', nom: 'Mes fiches', groupe: null, icone: '📚', couleur: '#ea580c', composant: PageMesFiches, description: "Vos fiches de révision « À retenir » : définitions, équations, valeurs et schémas, à relire et à imprimer." },
   { slug: 'classement', nom: 'Classement', groupe: null, icone: '🏆', couleur: '#c2410c', composant: PageClassement, description: "Le classement de ta classe sur Energy@School : points, défis relevés et activité de la semaine, pour les élèves qui ont choisi d'apparaître. Réservé à la classe et à ses professeurs." },
@@ -137,7 +139,7 @@ export default function App() {
           <div className="no-print" style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '4px 0 14px', flexWrap: 'wrap' }}>
             <span aria-hidden="true" style={{ color: page.couleur, display: 'flex', flexShrink: 0 }}><Emo e={page.icone} t={36}/></span>
             <h1 style={{ margin: 0, flex: 1, fontFamily: "'Outfit', sans-serif", fontWeight: 800, letterSpacing: '-0.02em', color: '#0c1a2e', fontSize: 'clamp(26px, 3.8vw, 40px)', lineHeight: 1.1, textWrap: 'balance' }}>{page.nom}</h1>
-            <button onClick={partager} className="es-util">{copie ? <><Emo e="✅"/> Lien copié</> : <><Emo e="🔗"/> Partager</>}</button>
+            {!page.compte && <button onClick={partager} className="es-util">{copie ? <><Emo e="✅"/> Lien copié</> : <><Emo e="🔗"/> Partager</>}</button>}
           </div>)}
         <Composant key={slug} aller={aller} />
       </main>
@@ -150,7 +152,7 @@ export default function App() {
         {' '}·{' '}
         <a href="?atelier=a-propos" onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); aller('a-propos'); }} style={{ color: 'inherit', fontWeight: 700 }}>À propos</a>
       </footer>
-      {slug !== 'conference' && <SignalerProbleme slug={slug} titre={page.nom} />}
+      {slug !== 'conference' && !page.compte && <SignalerProbleme slug={slug} titre={page.nom} />}
       <Calculatrice visible={!page.compte && slug !== 'presentation' && slug !== 'a-propos' && slug !== 'classement' && slug !== 'mes-fiches' && slug !== 'conference'} />
     </div>
   );

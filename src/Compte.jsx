@@ -57,6 +57,10 @@ export function FormulaireConnexion({ onFermer }) {
         <label style={{ fontSize: 13, color: KIT.txt2, display: 'flex', gap: 6, alignItems: 'center' }}>
           <input type="checkbox" checked={reste} onChange={e => setReste(e.target.checked)} /> Rester connecté (pas sur un ordinateur partagé)</label>
         {msg && <div role="alert" style={{ fontSize: 13.5, color: '#b91c1c', fontWeight: 700 }}>{msg}</div>}
+        <div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>
+          Mot de passe oublié ? Élève : demandez à votre professeur. Enseignant·e : sur la Paillasse virtuelle, remplissez le formulaire « Créer mon compte enseignant » avec <b>la même adresse académique</b> : vous recevez un lien pour choisir un nouveau mot de passe, valable sur les deux sites.{' '}
+          <a href="https://paillasse-virtuelle.fr/?sim=39#creer-compte" target="_blank" rel="noopener noreferrer" style={{ color: '#c2410c', fontWeight: 800 }}>Recevoir le lien ↗</a>
+        </div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" onClick={onFermer} style={styleBouton(false)}>Annuler</button>
           <button type="submit" disabled={occupe || !id || !mdp} style={{ ...styleBouton(true, '#ea580c'), opacity: occupe || !id || !mdp ? 0.5 : 1 }}>{occupe ? 'Connexion…' : 'Se connecter'}</button>
@@ -89,7 +93,7 @@ export function BoutonCompte({ aller }) {
     const b = bilan(suivi), pp = p ? pseudo(p.adj, p.nom) : null;
     return <button onClick={() => aller('profil')} className="es-util es-compte" title="Mon profil et mes niveaux">{pp ? <><Emo e={pp.icone}/> {pp.texte}</> : <><Emo e="👤"/> {s.profil.identifiant}</>} · <Emo e={b.niveau.icone}/> {b.niveau.nom}</button>;
   }
-  if (estProf(s)) return <button onClick={() => aller('suivi')} className="es-util es-compte"><Emo e="👩‍🏫"/> {s.profil.nom} · suivi des classes</button>;
+  if (estProf(s)) return <button onClick={() => aller('enseignant')} className="es-util es-compte"><Emo e="👩‍🏫"/> {s.profil.nom} · ma journée</button>;
   return <>
     <button onClick={() => setOuvert(true)} className="es-util es-compte"><Emo e="🔑"/> Se connecter</button>
     {ouvert && <FormulaireConnexion onFermer={() => setOuvert(false)} />}
@@ -274,6 +278,7 @@ export function PageSuivi({ aller }) {
   return (
     <div style={{ ...cardStyle, textAlign: 'left', display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button onClick={() => aller('enseignant')} style={styleBouton(false, '#c2410c')}>‹ Ma journée</button>
         <div style={{ fontSize: 20, fontWeight: 900, color: KIT.txt }}><Emo e="👩‍🏫"/> Suivi Energy@School</div>
         {classes?.length > 0 && <select value={classeId} onChange={e => setClasseId(e.target.value)} style={{ ...champ, width: 'auto' }} aria-label="Classe">
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}</option>)}</select>}
@@ -285,8 +290,9 @@ export function PageSuivi({ aller }) {
       {msgClassement && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, fontSize: 14 }}>{msgClassement}</div>}
       {classes && !classes.length && !err && (
         <div style={{ ...styleBoite, fontSize: 14, lineHeight: 1.55 }}>
-          Aucune classe n’est réglée sur Energy@School. Créez la classe et ses comptes dans le suivi de la Paillasse virtuelle
-          (<a href="https://paillasse-virtuelle.fr/" style={{ color: 'inherit' }}>paillasse-virtuelle.fr</a>, connexion professeur), puis, dans « <Emo e="⚙"/> Gérer la classe », choisissez le site des élèves : <strong>Energy@School</strong>.
+          Aucune classe n’est encore réglée sur Energy@School. La classe se crée sur la Paillasse virtuelle, avec le même compte :{' '}
+          <a href="https://paillasse-virtuelle.fr/?sim=40&energy=classe" target="_blank" rel="noopener noreferrer" style={{ color: '#c2410c', fontWeight: 800 }}>créer ma classe ↗</a>{' '}
+          (choisissez « Les deux sites »).
         </div>)}
       {classe && (
         <div style={{ overflowX: 'auto' }}>
