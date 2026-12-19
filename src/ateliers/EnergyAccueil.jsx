@@ -157,7 +157,7 @@ export function EnergyAccueil({ aller }) {
         <div style={{ flex: '1 1 300px', minWidth: 0 }}>
           <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' }}>Et après ? Découvrez la Paillasse virtuelle</div>
           <div style={{ fontSize: 15, color: TXT2, lineHeight: 1.55, margin: '2px 0 6px' }}>
-            Le même principe, pour la chimie et la physique : plus de 60 simulations avec parcours guidé, exploration libre et défis,
+            Le même principe, pour la chimie et la physique : plus de 350 simulations avec parcours guidé, exploration libre et défis,
             et des exercices par compétence, de la Seconde au BTS. Gratuit, sans inscription.
           </div>
           <span style={{ fontSize: 14.5, fontWeight: 800, color: '#0b4f94' }}>Ouvrir paillasse-virtuelle.fr ›</span>
