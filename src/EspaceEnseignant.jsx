@@ -149,9 +149,9 @@ export function EspaceEnseignant({ aller }) {
 
   const prochaine = conf !== 'fait' ? 1 : classe !== 'fait' ? 2 : ateliers !== 'fait' ? 3 : 0;
   const encouragement = faits === 3 ? 'Votre classe est prête pour la journée. Bravo !'
-    : prochaine === 1 ? 'Prochaine étape : le sondage de la conférence (10 minutes, sans compte élève).'
-    : prochaine === 2 ? 'Prochaine étape : créer votre classe, pour que vos élèves gardent leur avancement.'
-    : 'Prochaine étape : lancer vos élèves sur le parcours guidé de leurs ateliers.';
+    : prochaine === 1 ? 'Suggestion : commencer par le sondage de la conférence (10 minutes, vos élèves n’ont pas besoin de compte).'
+    : prochaine === 2 ? 'Suggestion : créer votre classe, pour que vos élèves gardent leur avancement.'
+    : 'Suggestion : lancer vos élèves sur le parcours guidé de leurs ateliers.';
 
   return (
     <div className="ee">
@@ -160,7 +160,7 @@ export function EspaceEnseignant({ aller }) {
         <div className="ee-tete-texte">
           <span className="ee-etiquette">Mon espace enseignant</span>
           <h2>Bonjour {s.profil.nom} <Emo e="👋"/></h2>
-          <p>{encouragement}</p>
+          <p>{encouragement}{faits < 3 && <span className="ee-ordre"> Les trois étapes se font dans l'ordre que vous voulez.</span>}</p>
           <label className="ee-date">
             <span>Date de ma journée Energy@School</span>
             <input type="date" value={date} onChange={e => changerDate(e.target.value)} />
@@ -193,7 +193,7 @@ export function EspaceEnseignant({ aller }) {
             ? <>Bilan prêt{d.bilans[0] ? <> : <b>{d.bilans[0].classe}</b>{d.bilans[0].nb_eleves ? `, ${d.bilans[0].nb_eleves} élèves` : ''}</> : null}. Pensez à l'imprimer ou à l'envoyer aux intervenants avant la journée.</>
             : conf === 'encours'
               ? <>Un sondage est ouvert{d.maison.length ? ' (à la maison)' : ''}. Clôturez-le pour obtenir le bilan de la classe.</>
-              : <>10 questions sur l'énergie, en classe (code à 6 chiffres, <b>aucun compte élève</b>), à la maison ou sur papier. Les élèves ne voient pas les réponses ; vous obtenez le bilan des idées fausses de la classe. <b>10 minutes.</b></>}
+              : <>10 questions sur l'énergie, en classe (code à 6 chiffres : <b>vos élèves n'ont pas besoin de compte</b>, ceux qui en ont un tapent aussi le code), à la maison ou sur papier. Les élèves ne voient pas les réponses ; vous obtenez le bilan des idées fausses de la classe. <b>10 minutes.</b></>}
         </Etape>
 
         <Etape n={2} etat={classe} titre="Créer ma classe"

@@ -324,3 +324,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .ee-avance-txt { display: none; }
   .ee-rebours { min-width: 0; padding: 8px 12px; }
 }
+
+.ee-ordre { font-weight: 600; color: #64748b; }

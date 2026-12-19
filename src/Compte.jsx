@@ -57,6 +57,10 @@ export function FormulaireConnexion({ onFermer }) {
         <label style={{ fontSize: 13, color: KIT.txt2, display: 'flex', gap: 6, alignItems: 'center' }}>
           <input type="checkbox" checked={reste} onChange={e => setReste(e.target.checked)} /> Rester connecté (pas sur un ordinateur partagé)</label>
         {msg && <div role="alert" style={{ fontSize: 13.5, color: '#b91c1c', fontWeight: 700 }}>{msg}</div>}
+        <div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>
+          Mot de passe oublié ? Élève : demandez à votre professeur. Enseignant·e : sur la Paillasse virtuelle, remplissez le formulaire « Créer mon compte enseignant » avec <b>la même adresse académique</b> : vous recevez un lien pour choisir un nouveau mot de passe, valable sur les deux sites.{' '}
+          <a href="https://paillasse-virtuelle.fr/?sim=39#creer-compte" target="_blank" rel="noopener noreferrer" style={{ color: '#c2410c', fontWeight: 800 }}>Recevoir le lien ↗</a>
+        </div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button type="button" onClick={onFermer} style={styleBouton(false)}>Annuler</button>
           <button type="submit" disabled={occupe || !id || !mdp} style={{ ...styleBouton(true, '#ea580c'), opacity: occupe || !id || !mdp ? 0.5 : 1 }}>{occupe ? 'Connexion…' : 'Se connecter'}</button>

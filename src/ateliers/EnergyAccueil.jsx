@@ -99,10 +99,10 @@ export function EnergyAccueil({ aller }) {
         <section className="ea-profs" aria-labelledby="ea-profs-titre">
           <div className="ea-profs-tete">
             <h2 id="ea-profs-titre"><Emo e="👩‍🏫"/> Vous accompagnez une classe à la journée ?</h2>
-            <p>Trois étapes, de 3 à 10 minutes chacune. Votre espace enseignant les coche au fur et à mesure.</p>
+            <p>Trois étapes, de 3 à 10 minutes chacune, dans l'ordre que vous voulez. Votre espace enseignant les coche au fur et à mesure.</p>
           </div>
           <ol className="ea-profs-etapes">
-            <li><b>Préparer la conférence</b><span>10 questions en classe avec un code, sans compte élève. Vous obtenez le bilan des idées fausses de la classe.</span></li>
+            <li><b>Préparer la conférence</b><span>10 questions en classe avec un code : vos élèves n'ont pas besoin de compte. Vous obtenez le bilan des idées fausses de la classe.</span></li>
             <li><b>Créer votre classe</b><span>Sur la Paillasse virtuelle, avec le même compte : vos élèves reçoivent un identifiant et leur avancement s'enregistre.</span></li>
             <li><b>Lancer les ateliers</b><span>Un premier parcours guidé en classe, avec eux, puis le reste à la maison.</span></li>
           </ol>
