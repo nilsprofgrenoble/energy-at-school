@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSession, estProf, rpc, rpcPublic, rest } from '../serveur';
+import { mailAcces } from '../EspaceEnseignant';
 import { Pic } from '../Pictos';
 import { cardStyle } from '../commun';
 import { QUESTIONS, pourServeur } from './questions';
@@ -761,6 +762,11 @@ function EnseignantConference({ session }) {
         La conférence introductrice est dense. Ce sondage de {QUESTIONS.length} questions, à passer avant la journée, fait émerger les conceptions erronées et les vrais manques de la classe, pour que les élèves arrivent avec leurs questions et que les intervenants sachent à quoi s'en tenir.
         <b> Ne dévoilez pas la conférence et ne donnez pas les réponses :</b> aucune correction n'est affichée aux élèves, sauf si vous le décidez vous-même question par question (en classe).
       </section>
+      {session.profil?.energy === false && (
+        <section className="no-print" role="status" style={{ ...cardStyle, background: '#fff7ed', border: '2px solid #fdba74', lineHeight: 1.55, color: ENCRE }}>
+          <b>Votre accès Energy@School n'est pas encore ouvert.</b> Vous pouvez essayer le sondage en 2 minutes et imprimer les documents ; pour le lancer avec vos élèves, demandez l'accès à Nils Aronssohn.{' '}
+          <a href={mailAcces()} style={{ color: '#c2410c', fontWeight: 800 }}>Demander l'accès par mail</a>
+        </section>)}
       <GuideExpress ouvert={bilans !== null && !bilans.length && !id && !maison?.length} onEssai={() => setAide({ page: 'essai' })} />
       {!id && <div className="no-print" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <button onClick={() => setAide({ page: 'essai' })} style={btn(ENCRE)}><Pic n="play" t={20}/> Essayer en 2 minutes (sans rien enregistrer)</button>
@@ -773,6 +779,11 @@ function EnseignantConference({ session }) {
         : <Lancement onLance={setId} onLanceMaison={mid => { charger(); setSuivi(mid); }} />}
       {!id && <ListeMaison liste={maison} suivre={setSuivi} />}
       {!id && <ListeBilans bilans={bilans} ouvrir={setVue} supprimer={supprimer} />}
+      {!id && bilans?.length > 0 && (
+        <section className="no-print" style={{ ...cardStyle, background: '#eff6ff', border: '1px solid #bfdbfe', lineHeight: 1.55, color: ENCRE }}>
+          <b>Le même principe, sur vos chapitres, toute l'année.</b> Sur la Paillasse virtuelle, avec le même compte, les « Questions en direct » fonctionnent comme ce sondage : 5 questions prêtes par chapitre, un code, les élèves répondent sur leur téléphone.{' '}
+          <a href="https://paillasse-virtuelle.fr/?sim=40" target="_blank" rel="noopener noreferrer" style={{ color: '#0b4f94', fontWeight: 800 }}>Essayer les Questions en direct ↗</a>
+        </section>)}
     </div>
   );
 }
@@ -791,7 +802,8 @@ export function PageConference() {
             <EleveConference />
           </section>
           <section className="no-print" style={{ ...cardStyle, background: '#f8fafc', color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>
-            <b style={{ color: ENCRE }}>Vous êtes enseignant·e ?</b> Connectez-vous avec le bouton « Se connecter » en haut à droite : vous pourrez lancer le sondage avec votre classe et obtenir un bilan à transmettre aux intervenants. Votre compte doit avoir accès à Energy@School.
+            <b style={{ color: ENCRE }}>Vous êtes enseignant·e ?</b> Connectez-vous avec le bouton « Se connecter » en haut à droite : vous pourrez essayer le sondage en 2 minutes, le lancer avec votre classe et obtenir un bilan à transmettre aux intervenants.{' '}
+            <a href={mailAcces()} style={{ color: '#c2410c', fontWeight: 800 }}>Pas encore de compte, ou identifiants perdus ? Écrire à Nils</a>.
           </section>
         </>)}
     </div>
