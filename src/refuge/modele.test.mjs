@@ -1,23 +1,21 @@
-// node src/refuge/modele.test.mjs : chaque saison reste gagnable, et l'énergie se conserve à chaque tranche.
+// node src/refuge/modele.test.mjs : l'énergie se conserve à chaque pas, chaque saison se gagne en réagissant simplement, et ne rien faire ne suffit pas.
 import assert from 'node:assert/strict';
 import * as M from './modele.js';
-// Parties témoins : une lettre par tranche (a : attendre, e : électrolyseur, p : pile ; majuscule : eau chaude)
-const TEMOINS = {
-  ete: [{ solaire: 12, eolienne: 0, hydro: 0, batterie: 3, hydrogene: 1 }, 'aEeEapaaaAAappaa'],
-  hiver: [{ solaire: 2, eolienne: 1, hydro: 1, batterie: 2, hydrogene: 1 }, 'aaaaaAAaaaPapaAa'],
-  froid: [{ solaire: 18, eolienne: 0, hydro: 0, batterie: 8, hydrogene: 0 }, 'aAAaaaaaaAAaaaaa'],
-};
-const H2 = { a: 'arret', e: 'electrolyse', p: 'pile' };
-for (const [sc, [c, actes]] of Object.entries(TEMOINS)) {
-  assert.ok(M.cout(c) <= M.SCENARIOS[sc].budget, sc);
-  let e = M.depart(c);
-  for (const x of actes) {
-    const avant = e.bat; e = M.jouer(sc, c, e, { h2: H2[x.toLowerCase()], ballon: x !== x.toLowerCase() });
-    const l = e.journal.at(-1), charge = Math.max(0, e.bat - avant) / M.BAT;
-    const entree = (l.sol + l.eol + l.hyd + l.pac) * M.DT + l.rendu + l.manque, sortie = (l.conso + l.ely) * M.DT + charge + l.perdu;
-    assert.ok(Math.abs(entree - sortie) < 1e-9, `${sc}, tranche ${l.t} : ${entree} et ${sortie} kWh`);
-    assert.ok(e.bat >= -1e-9 && e.bat <= 5 * c.batterie + 1e-9 && e.h2 >= -1e-9 && e.h2 <= M.RESERVOIR + 1e-9, sc);
+// Conduite simple : on stocke dès que la batterie dépasse a, on arrête sous b ; on utilise l'hydrogène sous c, on arrête au-dessus de d.
+const partie = (sc, seuils) => {
+  let e = M.depart(sc); const cap = M.capacite(sc);
+  while (e.t < M.DUREE - M.PAS / 2) {
+    const r = e.bat / cap, [a, b, c, d] = seuils || [], mode = !seuils ? 'arret' : e.mode === 'stocker' ? (r < b ? 'arret' : 'stocker') : e.mode === 'utiliser' ? (r > d ? 'arret' : 'utiliser') : r >= a ? 'stocker' : r <= c ? 'utiliser' : 'arret';
+    const x = M.avancer(sc, e, mode), F = x.flux, var_ = (x.bat - e.bat) * (x.bat > e.bat ? 1 / M.BAT : M.BAT);
+    assert.ok(Math.abs((F.prod + F.pac - F.ely - F.conso - F.perte) * M.PAS - var_) < 1e-9, `${sc}, t = ${e.t} : bilan de la batterie`);
+    assert.ok(Math.abs(x.h2 - e.h2 - (F.ely * M.ELY - F.pac / M.PAC) * M.PAS) < 1e-9, `${sc}, t = ${e.t} : bilan du réservoir`);
+    assert.ok(x.bat >= 0 && x.bat <= cap + 1e-9 && x.h2 >= 0 && x.h2 <= M.RESERVOIR + 1e-9, sc);
+    e = x;
   }
-  assert.equal(M.bilan(sc, c, e).etoiles, 3, sc);
+  return M.bilan(sc, e).etoiles;
+};
+for (const sc of Object.keys(M.SCENARIOS)) {
+  assert.ok(partie(sc) < 2, `${sc} : ne rien faire ne doit pas suffire`);
+  assert.ok(partie(sc, [.9, .8, .4, .6]) >= 2, `${sc} : une conduite attentive doit réussir`);
 }
-console.log('Refuge : trois saisons gagnables, énergie conservée.');
+console.log('Refuge : énergie conservée, trois saisons gagnables, aucune sans agir.');
