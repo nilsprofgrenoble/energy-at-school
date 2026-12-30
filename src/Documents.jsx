@@ -23,7 +23,7 @@ async function telecharger(nom) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function Ligne({ d, admin, retirer, signaler }) {
+function Ligne({ d, admin, retirer, envoyer, signaler }) {
   return (
     <li className="ee-doc">
       <span className={`ee-doc-nature ee-doc-${d.nature}`}>{NATURES[d.nature]}</span>
@@ -32,6 +32,7 @@ function Ligne({ d, admin, retirer, signaler }) {
           : d.fichier ? <button type="button" onClick={() => telecharger(d.fichier).catch(() => signaler(`Fichier introuvable : ${d.fichier}`))}>{d.titre} (télécharger)</button>
           : <b>{d.titre}</b>}
         {d.texte && <p><AvecMails texte={d.texte} /></p>}
+        {admin && d.fichier && <label className="ee-doc-envoi">Envoyer ou remplacer le fichier {d.fichier}<input type="file" onChange={e => e.target.files[0] && envoyer(d, e.target.files[0])} /></label>}
       </div>
       {admin && <button type="button" className="ee-doc-retirer" onClick={() => retirer(d)} aria-label={`Retirer « ${d.titre} »`}>Retirer</button>}
     </li>);
@@ -79,6 +80,11 @@ export function DocumentsJournee({ admin }) {
       await charger(); return true;
     } catch (e) { setErreur(e.message || 'Ajout impossible.'); return false; }
   }
+  async function envoyer(d, f) {
+    setErreur('');
+    try { await deposerFichierPrive(d.fichier, f); setErreur(`Fichier envoyé : ${d.fichier}`); }
+    catch (e) { setErreur(e.message || 'Envoi impossible.'); }
+  }
   async function retirer(d) {
     if (!window.confirm(`Retirer « ${d.titre} » de la liste ?`)) return;
     setErreur('');
@@ -98,10 +104,10 @@ export function DocumentsJournee({ admin }) {
         return lot.length ? (
           <details key={k} className="ee-replie">
             <summary>{nom} <span className="ee-doc-nb">{lot.length}</span></summary>
-            <ul className="ee-docs">{lot.map(d => <Ligne key={d.id} d={d} admin={admin} retirer={retirer} signaler={setErreur} />)}</ul>
+            <ul className="ee-docs">{lot.map(d => <Ligne key={d.id} d={d} admin={admin} retirer={retirer} envoyer={envoyer} signaler={setErreur} />)}</ul>
           </details>) : null;
       })}
-      {erreur && <p role="alert" className="ee-doc-erreur">{erreur}</p>}
+      {erreur && <p role="status" className="ee-doc-erreur">{erreur}</p>}
       {admin && <Ajout ajouter={ajouter} />}
     </section>);
 }

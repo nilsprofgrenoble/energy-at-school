@@ -326,3 +326,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ee-doc-form label { display: flex; flex-direction: column; gap: 3px; font-weight: 800; font-size: 13.5px; }
 .ee-doc-form input, .ee-doc-form select, .ee-doc-form textarea { font: 600 15px 'Nunito', sans-serif; padding: 7px 9px; border: 1.5px solid var(--es-bord); border-radius: 8px; background: #fff; color: var(--es-encre); max-width: 100%; }
 @media (max-width: 560px) { .ee-doc { flex-wrap: wrap; } .ee-doc-corps { flex-basis: 100%; order: 2; } .ee-doc-retirer { margin-left: auto; } }
+.ee-doc-envoi { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--es-encre-2); }
+.ee-doc-erreur { color: var(--es-encre) !important; }
