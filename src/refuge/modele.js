@@ -35,15 +35,28 @@ export const SCENARIOS = {
     nuages:  [.05, .03, .03, .05, .05, .03, .03, .05, .1, .12, .15, .2, .15, .1, .05, .05],
     chute: Array(16).fill(0), rafale: Array(16).fill(0) },
 };
-
+// « Le pari » : trois refuges sous la même météo. Sources différentes, mais même énergie produite en 48 h (vérifié par le test).
+const METEO = { h2: 10, saison: 'hiver', nuit: 18, arret: null,
+  soleil:  [.25, .65, .75, .45, .05, 0, 0, 0, .04, .1, .12, .05, 0, 0, 0, 0],
+  vent:    [.021, .021, .052, .052, .156, .364, .52, .52, .572, .52, .468, .416, .364, .364, .312, .208],
+  torrent: Array(16).fill(1),
+  besoin:  [3, 2, 2.5, 2, 4, 2, 1, 1, 3, 2, 2.5, 2, 4, 2, 1, 1],
+  nuages:  [.05, .05, .1, .15, .2, .3, .4, .6, .8, .9, .9, .9, .8, .6, .5, .5],
+  chute: Array(16).fill(0), rafale: Array(16).fill(0) };
+export const PARIS = {
+  soleil: { ...METEO, court: 'Tout solaire', c: { solaire: 18, eolienne: 0, hydro: 0, batterie: 4, hydrogene: 1 } },
+  vent:   { ...METEO, court: 'Tout éolien',  c: { solaire: 0, eolienne: 3, hydro: 0, batterie: 4, hydrogene: 1 } },
+  melange:{ ...METEO, court: 'Mélangé',      c: { solaire: 6, eolienne: 2, hydro: 0, batterie: 4, hydrogene: 1 } },
+};
+export const TOUS = { ...SCENARIOS, ...PARIS };
 const valeur = (tab, t) => { const x = Math.max(0, Math.min(15, t / 3 - .5)), i = Math.floor(x); return tab[i] + (tab[Math.min(15, i + 1)] - tab[i]) * (x - i); };
-export const capacite = sc => 5 * SCENARIOS[sc].c.batterie;
+export const capacite = sc => 5 * TOUS[sc].c.batterie;
 // Puissances des sources et du refuge à l'instant t (en heures depuis 6 h le premier jour)
 export function puissances(sc, t) {
-  const m = SCENARIOS[sc], sol = m.c.solaire * valeur(m.soleil, t), eol = 3 * m.c.eolienne * valeur(m.vent, t), hyd = 1.5 * m.c.hydro * valeur(m.torrent, t);
+  const m = TOUS[sc], sol = m.c.solaire * valeur(m.soleil, t), eol = 3 * m.c.eolienne * valeur(m.vent, t), hyd = 1.5 * m.c.hydro * valeur(m.torrent, t);
   return { sol, eol, hyd, prod: sol + eol + hyd, conso: valeur(m.besoin, t) };
 }
-export const depart = sc => ({ t: 0, bat: capacite(sc) / 2, h2: SCENARIOS[sc].h2, mode: 'arret', noir: false, heures: 0, perdu: 0, arret: null });
+export const depart = sc => ({ t: 0, bat: capacite(sc) / 2, h2: TOUS[sc].h2, mode: 'arret', noir: false, heures: 0, perdu: 0, arret: null });
 // Avance de 5 minutes. mode : 'arret', 'stocker' (électrolyseur) ou 'utiliser' (pile). « arret » dit pourquoi l'appareil s'est coupé tout seul.
 export function avancer(sc, e, mode = e.mode) {
   const p = puissances(sc, e.t), cap = capacite(sc); let { bat, h2, noir, heures, perdu } = e, arret = null;
@@ -66,5 +79,16 @@ export function prevoir(sc, e, max = 24) {
 // 1 étoile : 3 h dans le noir au plus. 2 étoiles : jamais dans le noir. 3 étoiles : en plus, autant d'hydrogène à la fin qu'au départ.
 export function bilan(sc, e) {
   const ok = e.heures === 0, points = { lumiere: Math.max(0, Math.round(500 - 50 * e.heures)), hydrogene: ok ? Math.round(4 * e.h2) : 0, batterie: ok ? Math.round(100 * e.bat / capacite(sc)) : 0 };
-  return { points, score: points.lumiere + points.hydrogene + points.batterie, etoiles: !ok ? (e.heures <= 3 ? 1 : 0) : e.h2 >= SCENARIOS[sc].h2 - .5 ? 3 : 2 };
+  return { points, score: points.lumiere + points.hydrogene + points.batterie, etoiles: !ok ? (e.heures <= 3 ? 1 : 0) : e.h2 >= TOUS[sc].h2 - .5 ? 3 : 2 };
 }
+// Conduite automatique, la même pour tous : stocker à 100 %, arrêter à 80 % ; utiliser l'hydrogène à 30 %, arrêter à 50 %.
+export function piloter(sc) {
+  const cap = capacite(sc), j = []; let e = depart(sc);
+  while (e.t < DUREE - PAS / 2) {
+    const q = e.bat / cap; let m = e.mode; if ((m === 'stocker' && q < .8) || (m === 'utiliser' && q > .5)) m = 'arret';
+    if (m === 'arret') m = q >= .99 ? 'stocker' : q <= .3 && e.h2 > .5 ? 'utiliser' : m;
+    e = avancer(sc, e, m); j.push([e.t, e.bat / cap, e.h2 / RESERVOIR, e.noir]);
+  }
+  return { heures: e.heures, j };
+}
+export const energie = (sc, quoi = 'prod') => { let s = 0; for (let i = 0; i < DUREE / PAS; i++) s += puissances(sc, i * PAS)[quoi] * PAS; return s; };

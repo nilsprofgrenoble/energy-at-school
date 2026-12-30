@@ -1,5 +1,5 @@
 // ═══ LE PAYSAGE ═══ dessiné à chaque image sur un canevas. Unités : 600 de haut, largeur selon l'écran.
-import { SCENARIOS } from './modele.js';
+import { TOUS } from './modele.js';
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mel = (a, b, t) => a + (b - a) * t;
 const doux = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -71,7 +71,7 @@ const LIEU = () => ({ maison: [cx - 4, 500], eol: i => [cx - sp * [.52, .8, .25]
 let tourne = 0, eau = 0, vitesse = 0, tPrec = 0, lumiere = 1, eclair = 0, pousse = {};
 // etat : { T, c, flux:{sol,eol,hyd,pac,ely,rendu,charge}, bat, h2, vent, noir, animer }
 function peindre(ms, e) {
-  const dt = Math.min(.05, (ms - tPrec) / 1000 || 0); tPrec = ms; const s = ms / 1000, sc = SCENARIOS[e.sc], ete = sc.saison === 'ete';
+  const dt = Math.min(.05, (ms - tPrec) / 1000 || 0); tPrec = ms; const s = ms / 1000, sc = TOUS[e.sc], ete = sc.saison === 'ete';
   const h = heureLumiere(e.T % 24, ete), nu = suivi(sc.nuages, e.T), chute = suivi(sc.chute, e.T), raf = suivi(sc.rafale, e.T), gelT = clamp((1 - suivi(sc.torrent, e.T)) * 1.5, 0, 1);
   const jourL = Math.min(doux(6, 8.6, h), 1 - doux(16.3, 18.8, h)), jeuL = mel(.2, 1, jourL) * (1 - .2 * nu) * (1 - .22 * raf);
   let i = 0; while (CIELS[i + 1][0] < h) i++; const k = (h - CIELS[i][0]) / (CIELS[i + 1][0] - CIELS[i][0]);
