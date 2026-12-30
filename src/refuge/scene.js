@@ -19,10 +19,10 @@ const suivi = (tab, T) => { const x = clamp((T - 6) / 3 - .5, 0, 15), i = Math.f
 export function creerScene(cv, calme) {
 const g = cv.getContext('2d');
 const houppe = document.createElement('canvas'); houppe.width = houppe.height = 128;
-let W = 0, H = 600, U = 1, DPR = 1, cx = 0, sp = 0, D = null;      // D : décor calculé une fois par taille
+let W = 0, large = false, H = 600, U = 1, DPR = 1, cx = 0, sp = 0, D = null;      // D : décor calculé une fois par taille
 function taille(l, h, droite = 0) {
   DPR = Math.min(2, devicePixelRatio || 1); cv.width = l * DPR; cv.height = h * DPR; cv.style.width = l + 'px'; cv.style.height = h + 'px';
-  U = h / 600; W = l / U; cx = (W - droite / U) / 2; sp = clamp(cx, 200, 470); decor();
+  U = h / 600; W = l / U; cx = (W - droite / U) / 2; large = droite > 0; sp = clamp(cx, 200, 470); decor();
 }
 const sol = x => 432 + 9 * Math.sin((x - cx) / 95) + 7 * Math.sin((x - cx) / 41 + 1);          // bord de la prairie
 const colline = x => 372 + 26 * Math.sin((x - cx) / 150 + 2.4) + 9 * Math.sin((x - cx) / 47);   // colline boisée
@@ -209,5 +209,7 @@ function chalet(x, y, z, l, neige, ombre, nuit, s, raf, vent) {
   g.restore();
 }
 
-return { taille, peindre, prete: () => !!D, raz: () => { pousse = {}; } };
+// Où poser les étiquettes de puissance, en pixels d'écran
+const reperes = () => { const L = LIEU(), q = (x, y) => [x * U, y * U]; return { sol: large ? q(L.sol[0] - 70, 562) : q(L.sol[0] - 92, 474), eol: q(L.eol(0)[0], colline(L.eol(0)[0]) - 196), hyd: q(L.hydro[0] + 12, 408), maison: q(cx - 4, 378), h2: large ? q(L.h2[0] + 34, 570) : q(L.h2[0] + 142, 520) }; };
+return { reperes, taille, peindre, prete: () => !!D, raz: () => { pousse = {}; } };
 }
