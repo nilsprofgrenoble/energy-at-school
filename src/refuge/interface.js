@@ -21,7 +21,15 @@ const SYMBOLES = `<svg width="0" height="0" style="position:absolute" aria-hidde
 <symbol id="rf-etoile" viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.200 6.800.8-5 4.600 1.300 6.700L12 17.500l-6 3.300 1.300-6.700-5-4.600 6.800-.8z"/></symbol>
 <symbol id="rf-retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="rf-aide" viewBox="0 0 24 24"><path d="M8.800 9a3.300 3.300 0 1 1 4.900 2.900c-1.200.7-1.700 1.300-1.700 2.600M12 18.300v.1"/></symbol>
+<symbol id="rf-plein" viewBox="0 0 24 24"><path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/></symbol>
+<symbol id="rf-reduit" viewBox="0 0 24 24"><path d="M9.500 4v5.500H4M20 9.500h-5.500V4M14.500 20v-5.500H20M4 14.500h5.500V20"/></symbol>
 </svg>`;
+
+// ── Plein écran : absent sur iPhone, où le navigateur ne le permet pas ──
+const enPlein = () => document.fullscreenElement || document.webkitFullscreenElement;
+const pleinPossible = () => document.fullscreenEnabled || document.webkitFullscreenEnabled;
+const quitterPlein = () => { if (enPlein()) Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(() => {}); };
+const basculerPlein = el => { if (enPlein()) quitterPlein(); else Promise.resolve((el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' })).catch(() => {}); };
 
 // ── Mini tutoriel : une idée par bulle, l'élément concerné est entouré ──
 const TUTO = {
@@ -136,7 +144,7 @@ export function monter(racine, { quitter }) {
   }
 
   function hud(b, h2) {
-    const btn = `<div class="ronds"><button data-a="retour" aria-label="${S.vue === 'titre' ? 'Revenir au site' : 'Revenir en arrière'}">${ic('retour')}</button>${TUTO[S.vue] ? `<button data-a="aide" aria-label="Revoir les explications">${ic('aide')}</button>` : ''}</div>`;
+    const btn = `<div class="ronds"><button data-a="retour" aria-label="${S.vue === 'titre' ? 'Revenir au site' : 'Revenir en arrière'}">${ic('retour')}</button>${TUTO[S.vue] ? `<button data-a="aide" aria-label="Revoir les explications">${ic('aide')}</button>` : ''}${pleinPossible() ? `<button data-a="plein" aria-label="${enPlein() ? 'Quitter le plein écran' : 'Jouer en plein écran'}">${ic(enPlein() ? 'reduit' : 'plein')}</button>` : ''}</div>`;
     if (S.vue === 'choix') return `<div class="quand">${btn}<b>${sc().court}</b><span>${sc().niveau}</span></div>`;
     if (S.vue !== 'jeu') return `<div class="quand">${btn}</div>`;
     const h = (T + .001) % 24, mn = Math.floor((h % 1) * 6) * 10, re = (k, v, m, c) => `<div class="re" style="--c:${c}">${ic(k)}<i><u style="width:${100 * v / m}%"></u></i><em>${f(v, 0)} / ${m} kWh</em></div>`;
@@ -146,7 +154,7 @@ export function monter(racine, { quitter }) {
   // ── Mise en page ──
   function mesurer() {
     const p = $('.panneau'), l = racine.clientWidth, H0 = racine.clientHeight; if (!p || !l) return;
-    const large = l >= 820, droite = large ? p.offsetWidth + 24 : 0, h = large ? H0 : Math.max(210, Math.min(H0, p.offsetTop + 26)), c = `${l}/${h}/${droite}`;
+    const large = l >= 820 || (l >= 600 && l > H0), droite = large ? p.offsetWidth + 24 : 0, h = large ? H0 : Math.max(210, Math.min(H0, p.offsetTop + 26)), c = `${l}/${h}/${droite}`;
     $('.annonce').style.bottom = (large ? 24 : H0 - h + 38) + 'px'; for (const q of ['.annonce', '.hud']) $(q).style.right = droite + 'px';
     if (c !== taillePrec) { taillePrec = c; scene.taille(l, h, droite); }
   }
@@ -191,6 +199,7 @@ export function monter(racine, { quitter }) {
 
   function clic(ev) {
     const b = ev.target.closest('button'); if (!b || b.disabled) return; const { a, k } = b.dataset;
+    if (a === 'plein') return basculerPlein(racine);
     if (anim && a !== 'retour') return; let nouveau = false;
     const aller = v => { S.vue = v; mot = null; nouveau = true; lancerTuto(); };
     if (tuto !== null && !['suite', 'passer', 'retour', 'aide'].includes(a)) finirTuto();
@@ -208,5 +217,5 @@ export function monter(racine, { quitter }) {
   }
   racine.addEventListener('click', clic); const obs = new ResizeObserver(mesurer); obs.observe(racine); document.fonts?.ready.then(() => vivant && mesurer());
   dessiner(); boucle = requestAnimationFrame(image);
-  return () => { vivant = false; cancelAnimationFrame(boucle); obs.disconnect(); racine.removeEventListener('click', clic); racine.innerHTML = ''; };
+  return () => { vivant = false; cancelAnimationFrame(boucle); obs.disconnect(); racine.removeEventListener('click', clic); racine.innerHTML = ''; quitterPlein(); };
 }
