@@ -74,7 +74,9 @@ export function monter(racine, { quitter }) {
   function titre() {
     return `<div class="titre"><h1>Le<br>refuge</h1></div><section class="panneau"><p>Un refuge isolé en montagne, sans ligne électrique. Choisissez ses sources d'énergie, puis gardez-le éclairé pendant 48&nbsp;heures.</p>
     <div class="saisons" role="group" aria-label="Choisir la saison">${Object.entries(SCENARIOS).map(([k, m]) => { const r = record(k); return `<button data-a="saison" data-k="${k}" aria-pressed="${S.sc === k}"><b>${m.court}</b><small>${m.niveau}</small>${r ? `<span>${etoiles(r.et, 15)}<small>${r.score} pts</small></span>` : '<small>à découvrir</small>'}</button>`; }).join('')}</div>
-    <p class="dit">${sc().resume}</p><button class="go" data-a="choix">Préparer le refuge</button>${memoire.parties.length ? '<button class="lien" data-a="historique">Mes parties et mes exploits</button>' : ''}</section>`;
+    <p class="dit">${sc().resume}</p><button class="go" data-a="choix">Préparer le refuge</button>${memoire.parties.length ? '<button class="lien" data-a="historique">Mes parties et mes exploits</button>' : ''}
+    <p class="note">Jeu librement inspiré de <a href="https://www.cea.fr/multimedia/Pages/richmedias/prisonnier-quantique/jeu-mix-energetique.aspx" target="_blank" rel="noopener noreferrer">«&nbsp;Fabriquer son mix énergétique&nbsp;»</a>, un mini-jeu du <i>Prisonnier quantique</i> (CEA, avec Réseau Canopé).</p>
+    <details class="note"><summary>Qui a créé le jeu du CEA ?</summary>Conception, scénario et développement : Julien Arlot. Scénario et conception des puzzles : Céline Lipari. Conception et scénario : François Renou. Conseil scientifique pour le mix énergétique : Sébastien Rosini. Illustrations : Corinne Beurtey (mini-jeux) et Jérôme Lignier (aventure). Le refuge est une création distincte, sans leur participation.</details></section>`;
   }
   function choix() {
     const reste = sc().budget - cout(S.c);
