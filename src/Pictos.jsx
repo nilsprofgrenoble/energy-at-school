@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 const C = (t) => t; // (lisibilité) marqueur de contenu SVG
 const ICONES = {
+  mountain: C('<path class="a" d="M9.5 5l3.200 5-3.200 1.800L6.300 10z"/><path d="M2 20L9.500 5l4.700 8.200L16.500 10 22 20zM9 20v-4h4v4"/>'),
   compass: C('<circle cx="12" cy="12" r="9"/><path class="a" d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/>'),
   search: C('<circle class="a" cx="10.5" cy="10.5" r="6.5"/><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
   target: C('<circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
@@ -133,7 +134,7 @@ const EMOJIS = {
   '💻': 'laptop', '🧭': 'compass', '🌍': 'globe', '🌙': 'moon', '🧤': 'hand', '🚀': 'rocket', '🚃': 'wagon', '⚛': 'atom', '🧩': 'puzzle', '➡': 'arrow',
   '🧂': 'salt', '💧': 'drop', '🧴': 'bottle', '🔦': 'torch', '🔍': 'search', '🛰': 'satellite', '🔌': 'plug', '🌡': 'thermo', '🔋': 'battery',
   '🔷': 'diamond', '🧬': 'dna', '🧮': 'abacus', '🏋': 'dumbbell', '👧👦': 'users', 'ℹ': 'info', '📌': 'pin', '🔗': 'link', '🏠': 'home', '🔑': 'key',
-  '🔒': 'lock', '📋': 'clipboard', '📘': 'book', '📚': 'book', '🏆': 'trophy', '✅': 'ok', '❌': 'ko', '⚠': 'warn', '🎉': 'party', '🔄': 'refresh',
+  '🔒': 'lock', '🏔': 'mountain', '📋': 'clipboard', '📘': 'book', '📚': 'book', '🏆': 'trophy', '✅': 'ok', '❌': 'ko', '⚠': 'warn', '🎉': 'party', '🔄': 'refresh',
   '🌀': 'turbine', '🥄': 'auget', '🏞': 'dam', '🎡': 'wheel', '🌬': 'windturbine', '☀': 'sun', '🗼': 'pylon', '🧵': 'cable', '🔘': 'switch', '🎈': 'balloon',
   '✨': 'spark', '🎇': 'spark', '🔹': 'capacitor', '⭕': 'ring', '🕸': 'network', '🏭': 'factory', '🧯': 'fuse', '🎚': 'switch', '🌾': 'wheel', '🏔': 'mountain',
   '💥': 'burst', '🌩': 'storm', '⬜': 'box', '✓': 'check', '✗': 'cross', '✕': 'cross', '▶': 'play', '⏸': 'pause', '⬇': 'download', '🖨': 'print', '✍': 'pencil',

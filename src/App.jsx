@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { EnergyAccueil } from "./ateliers/EnergyAccueil";
 import { SimulationProduction1 } from "./ateliers/Production1";
 import { SimulationProduction2 } from "./ateliers/Production2";
@@ -21,6 +21,8 @@ import { Emo, Pic, PictosSprite } from './Pictos';
 import { Calculatrice } from './Calculatrice';
 import { SignalerProbleme } from './SignalerProbleme';
 
+const Refuge = lazy(() => import('./refuge/Refuge'));   // jeu chargé seulement quand on l'ouvre
+
 // ============================================================
 //  SITE ENERGY@SCHOOL
 //  Pour ajouter ou renommer une page : modifiez la liste PAGES ci-dessous.
@@ -36,6 +38,7 @@ const PAGES = [
   { slug: 'transport', nom: 'Réseau électrique', groupe: 'Transporter', icone: '🗼', couleur: '#7c3aed', composant: SimulationTransport },
   { slug: 'stockage', nom: 'Batteries', groupe: 'Stocker et restituer', icone: '🔋', couleur: '#2563eb', composant: SimulationStockage },
   { slug: 'hydrogene', nom: 'Hydrogène', groupe: 'Stocker et restituer', icone: '💧', couleur: '#16a34a', composant: SimulationHydrogene },
+  { slug: 'refuge', nom: 'Le refuge', groupe: 'Jouer', icone: '🏔', couleur: '#c2410c', composant: Refuge, description: "Un jeu ouvert à tous : choisir les sources d'énergie d'un refuge de montagne, puis le garder éclairé pendant 48 heures." },
   // Pages de compte (hors de la barre d'onglets : on y accède par le bouton en haut à droite)
   { slug: 'profil', nom: 'Mon profil', groupe: null, icone: '👤', couleur: '#ea580c', composant: PageProfil, compte: true },
   { slug: 'enseignant', nom: 'Ma journée Energy@School', groupe: null, icone: '👩‍🏫', couleur: '#ea580c', composant: EspaceEnseignant, compte: true },
@@ -45,7 +48,7 @@ const PAGES = [
   // Page d'information (hors de la barre d'ateliers : accessible depuis l'en-tête et le pied de page)
   { slug: 'a-propos', nom: 'À propos', groupe: null, icone: 'ℹ️', couleur: '#ea580c', composant: PageAPropos, description: "Qui a construit ce site, avec quelle aide, et comment vos données sont traitées : transparence sur Energy@School." },
 ];
-const GROUPES = ['Produire', 'Transporter', 'Stocker et restituer'];
+const GROUPES = ['Produire', 'Transporter', 'Stocker et restituer', 'Jouer'];
 
 const lirePage = () => {
   const slug = new URLSearchParams(window.location.search).get('atelier');
@@ -95,6 +98,8 @@ export default function App() {
       <Emo e={p.icone}/>{p.nom}
     </button>
   );
+
+  if (slug === 'refuge') return <Suspense fallback={<div className="es-chargement" />}><Refuge aller={aller} /></Suspense>;   // plein écran, sans l'en-tête du site
 
   return (
     <div style={{ minHeight: '100vh', background: '#fffaf3', display: 'flex', flexDirection: 'column', fontFamily: "'Nunito', 'Segoe UI', system-ui, sans-serif" }}>
