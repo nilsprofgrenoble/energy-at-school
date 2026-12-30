@@ -74,9 +74,12 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 .vite{border:2px solid var(--b);background:#fff;border-radius:14px;padding:0 14px;font-size:14.5px}.vite[aria-pressed=true]{border-color:var(--o);background:#fff1e4}
 .vise{outline-width:4px;position:relative;z-index:2}.vert{color:#247a3b}.rouge{color:var(--ko)}
 .puces{position:absolute;inset:0;pointer-events:none;overflow:hidden}.puces span{position:absolute;left:0;top:0;background:rgba(12,22,48,.72);color:#fff;border-radius:9px;padding:3px 9px;font-size:13px;white-space:nowrap;border-left:4px solid var(--c,#fff)}.puces span[hidden]{display:none}.puces .sol{--c:var(--sol)}.puces .eol{--c:#46cfae}.puces .hyd{--c:#5aa2f5}.puces .h2{--c:#a78bfa}
+.pari{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--b);background:#fff;border-radius:14px;padding:9px 13px;font:800 17px/1.15 Outfit,system-ui}.pari small{display:block;font:700 13px/1.25 Nunito,system-ui;color:var(--e2);margin-top:2px}.pari svg.i{color:var(--of);width:28px;height:28px}
+.go~.pari{margin-top:8px}.icones{display:flex;flex-direction:row!important;gap:2px}
+.compare{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin-top:9px;font-size:14.5px;padding:7px;border-radius:12px}.compare svg{grid-column:1/-1}.compare.choisi{background:#fff1e4;box-shadow:0 0 0 2px var(--o)}
 @media (min-width:600px) and (orientation:landscape) and (max-height:520px){
  .panneau{right:max(8px,env(safe-area-inset-right));bottom:8px;width:min(372px,51%);max-height:calc(100% - 16px);padding:10px 12px;border-radius:20px;gap:7px}
- .panneau>.go,.lancer{min-height:42px;font-size:16px}.jeu .previsions{max-height:84px}.stocks{gap:5px}.jauge{height:40px;font-size:14.5px}.jauge.hydrogene{height:32px}.jeu .dit{min-height:34px;font-size:13.5px}
+ .fin>h1{order:-2}.fin>.saisons{order:-1} .panneau>.go,.lancer{min-height:42px;font-size:16px}.jeu .previsions{max-height:84px}.stocks{gap:5px}.jauge{height:40px;font-size:14.5px}.jauge.hydrogene{height:32px}.jeu .dit{min-height:34px;font-size:13.5px}
  .action{min-height:50px;padding:4px 8px;font-size:13.5px}.action small{font-size:11.500px;margin-top:1px}
  .hud{padding:12px 12px 0 max(12px,env(safe-area-inset-left))}.quand b{font-size:32px}.titre h1{font-size:min(10vw,25vh)}.annonce .bulle{font-size:14px;padding:9px 12px 7px}.puces span{font-size:11.500px;padding:2px 6px}
 }

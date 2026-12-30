@@ -18,4 +18,8 @@ for (const sc of Object.keys(M.SCENARIOS)) {
   assert.ok(partie(sc) < 2, `${sc} : ne rien faire ne doit pas suffire`);
   assert.ok(partie(sc, [.9, .8, .4, .6]) >= 2, `${sc} : une conduite attentive doit réussir`);
 }
+// Le pari : même énergie produite, plus que nécessaire, et seul le refuge mélangé tient avec la conduite automatique.
+const E = Object.keys(M.PARIS).map(k => M.energie(k)); assert.ok(Math.max(...E) - Math.min(...E) < .01 * E[0], `énergies différentes : ${E}`); assert.ok(E[0] > M.energie('soleil', 'conso'));
+assert.ok(M.piloter('soleil').heures > 3 && M.piloter('vent').heures > 3); assert.equal(M.piloter('melange').heures, 0);
+for (const k of Object.keys(M.PARIS)) partie(k, [.99, .8, .3, .5]);
 console.log('Refuge : énergie conservée, trois saisons gagnables, aucune sans agir.');
