@@ -310,3 +310,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ee-ordre { font-weight: 600; color: #64748b; }
+
+/* Documents de la journée (espace enseignant) */
+.ee-docs { list-style: none; margin: 8px 0 2px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ee-doc { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--es-bord); border-radius: 10px; padding: 9px 11px; }
+.ee-doc-nature { flex: none; width: 92px; font: 800 12px/1.9 'Nunito', sans-serif; text-align: center; border-radius: 6px; background: var(--es-orange-clair); color: var(--es-orange-fonce); }
+.ee-doc-correction { background: #dcfce7; color: #166534; }
+.ee-doc-corps { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.ee-doc-corps > a, .ee-doc-corps > button { font: 800 14.5px/1.45 'Nunito', sans-serif; color: #0b4f94; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.ee-doc-corps p { margin: 3px 0 0; }
+.ee-doc-retirer { flex: none; font: 700 12.5px 'Nunito', sans-serif; color: #b91c1c; background: none; border: 0; cursor: pointer; }
+.ee-doc-nb { margin-left: auto; font-size: 13px; color: var(--es-encre-2); }
+.ee-doc-erreur { color: #b91c1c !important; font-weight: 800; }
+.ee-doc-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.ee-doc-form label { display: flex; flex-direction: column; gap: 3px; font-weight: 800; font-size: 13.5px; }
+.ee-doc-form input, .ee-doc-form select, .ee-doc-form textarea { font: 600 15px 'Nunito', sans-serif; padding: 7px 9px; border: 1.5px solid var(--es-bord); border-radius: 8px; background: #fff; color: var(--es-encre); max-width: 100%; }
+@media (max-width: 560px) { .ee-doc { flex-wrap: wrap; } .ee-doc-corps { flex-basis: 100%; order: 2; } .ee-doc-retirer { margin-left: auto; } }
+.ee-doc-envoi { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--es-encre-2); }
+.ee-doc-erreur { color: var(--es-encre) !important; }
