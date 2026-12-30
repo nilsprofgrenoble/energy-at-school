@@ -11,6 +11,7 @@ import { useSession, estProf, rest, rpc, toutLire } from './serveur';
 import { TOUS_PARCOURS, DEFIS, termine, bilan } from './avancement';
 import { seDeconnecter } from './Compte';
 import { Emo, Pic } from './Pictos';
+import { DocumentsJournee } from './Documents';
 
 export const MAIL_NILS = 'nils.aronssohn@ac-grenoble.fr';
 const SITE = 'https://energy.paillasse-virtuelle.fr/';
@@ -215,6 +216,8 @@ export function EspaceEnseignant({ aller }) {
           <MessageEleves date={date} />
         </Etape>
       </ol>
+
+      {!sansAcces && <DocumentsJournee admin={!!s.profil.admin} />}
 
       {/* L'avancement de la classe : la raison de revenir */}
       {res?.total > 0 && (

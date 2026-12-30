@@ -139,6 +139,15 @@ export async function envoyerCapture(blob) {
 }
 // Classement DE CLASSE (supabase/01-classement-de-classe.sql de ce dépôt) : réservé aux élèves de la classe et à leurs professeurs (la base refuse les autres).
 export const lireClassementClasse = classeId => rpc('energy_classement_classe', { c: classeId });
+// Fichiers des documents enseignants (supabase/02-documents-enseignants.sql) : dossier privé, lu et écrit avec le jeton du compte connecté.
+const urlFichier = nom => `${URL_SB}/storage/v1/object/energy-documents/${encodeURIComponent(nom)}`;
+async function fichier(nom, options) {
+  const r = await fetch(urlFichier(nom), { ...options, headers: { apikey: CLE_PUBLIQUE, Authorization: `Bearer ${await jeton()}`, ...options?.headers } });
+  if (!r.ok) throw new ErreurServeur(await messageDe(r), r.status);
+  return r;
+}
+export const lireFichierPrive = async nom => (await fichier(nom)).blob();
+export const deposerFichierPrive = (nom, blob) => fichier(nom, { method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true' }, body: blob });
 // Lit toutes les lignes, par pages de 1000
 export async function toutLire(chemin) {
   const lignes = [];
@@ -159,7 +168,7 @@ async function chargerProfil() {
   let prof, accesConnu = true;
   try { prof = await rest('professeurs?select=nom,admin,acces_energy'); }
   catch { prof = await rest('professeurs?select=nom'); accesConnu = false; }
-  if (prof.length) return { role: 'prof', nom: prof[0].nom, energy: accesConnu ? !!prof[0].admin || !!prof[0].acces_energy : null };
+  if (prof.length) return { role: 'prof', nom: prof[0].nom, admin: !!prof[0].admin, energy: accesConnu ? !!prof[0].admin || !!prof[0].acces_energy : null };
   let el;
   try { el = await rest('eleves?select=identifiant,classe_id,classes(nom,site)'); }
   catch { el = await rest('eleves?select=identifiant,classe_id,classes(nom)'); }     // script SQL 11 pas encore appliqué : pas de séparation des sites
