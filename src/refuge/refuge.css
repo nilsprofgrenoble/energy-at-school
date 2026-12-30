@@ -87,4 +87,5 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 0;border
 .liens{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px}.note{font-size:12.5px;line-height:1.45}
 .hist{list-style:none}.hist li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--b)}.hist .hs{font:800 20px Outfit,system-ui;min-width:42px}.hn{flex:1;min-width:0;line-height:1.25}.hn small{display:flex;flex-wrap:wrap;align-items:center;gap:1px 3px}.hn svg.i{width:17px;height:17px;vertical-align:-3px;margin-left:5px}.et{display:inline-flex;gap:2px}.hist .et{gap:0}
 .lot{white-space:nowrap}
+.go~.note{padding-top:18px}.go~.note~.note{padding-top:0}.note a{color:var(--of);font-weight:700}.note summary{cursor:pointer;font-weight:700;padding:10px 0}
 }
